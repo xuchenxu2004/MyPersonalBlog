@@ -9,6 +9,8 @@
 | 知识库 | Astro + Starlight | apps/knowledge | 5174 | 4174 | apps/knowledge/dist（独立构建）；.vitepress/dist（现有部署兼容） |
 | 信息库 | Astro | apps/info | 5176 | 4176 | apps/info/dist |
 
+**2026-12-28 旧站迁移**　原 `docs/` 的 13 篇正文按主题放入知识库，5 份栏目导读合并到 `apps/knowledge/archive/index.md`。知识库的 `/archives/` 按时间排列，`/archive/` 按旧栏目排列。博客的 `/nav/` 读取 `apps/blog/src/data/quick-links.ts`。个人主页通过 `public/_redirects` 兼容旧链接。下文有关原 VitePress 站点、MC 工作区及其云端部署的配置仅为历史记录。
+
 ## 内容流
 
 1. 私人信息收件箱 `private-inbox/`：使用 `templates/inbox-entry.md` 手动新建记录，本机暂存，位于所有站点源码之外，且被 Git 忽略。请独立备份。
@@ -16,11 +18,11 @@
 3. 知识库 `apps/knowledge/topics/`：按主题整理可长期维护的 Markdown，侧栏自动根据文件生成。
 4. 博客 `apps/blog/src/content/posts/`：按发布日期组织独立文章，明确 draft:false 才发布。
 
-Git 中的源码本身不适合存放私人信息，即使 draft:true 或 published:false。原实验文章保留在 `content-staging/`，旧站 `docs/` 的本地整理变更不纳入新分支提交；远程原站与部署工作流保留不变。不要将 private-inbox 或 content-staging 强制提交。
+Git 中的源码本身不适合存放私人信息，即使 draft:true 或 published:false。原实验文章保留在 `content-staging/`，旧站本机备份位于 `private-inbox/`。不要将 private-inbox 或 content-staging 强制提交。
 
 ## 运行
 
-四个应用均有独立 package.json 与锁文件。在 apps/home、apps/blog、apps/knowledge、apps/info 中分别运行 pnpm install --frozen-lockfile（知识库也可从根目录执行 pnpm knowledge:install）。根目录依赖保留供旧实验站点与现有工作流使用。各站点 README 提供说明。
+四个应用均有独立 package.json 与锁文件。在 apps/home、apps/blog、apps/knowledge、apps/info 中分别运行 pnpm install --frozen-lockfile（知识库也可从根目录执行 pnpm knowledge:install）。根目录依赖供内容发布台和旧版主页原型使用。各站点 README 提供说明。
 
 根目录可使用 `pnpm home:dev`、`pnpm knowledge:dev`、`pnpm blog:dev`、`pnpm info:dev`。
 交叉链接统一使用构建时的环境变量（按实际部署网址配置）：
@@ -148,8 +150,8 @@ MC 栏目页统一将 Markdown 标题放在组件脚本之前，避免主题自�
 ## 长期维护规范
 
 - `main` 的推送和面向该分支的拉取请求均触发 GitHub Actions `ci.yml`，验证四站和本地发布台。Cloudflare Pages 负责生产部署。
-- `minecraft-blog` 独立构建；日常提交不能混入个人站点工作区的 `docs/` 实验副本。历史源文件和 `apps/home-vite-prototype/` 暂作为只读兼容资料保留，待独立备份核对并完成正在开发的改动后再决定迁移；不作为生产入口。
-- 使用 pnpm 与独立锁文件；历史 npm 锁文件由 `main` 保留。根目录依赖仍用于 VitePress 历史预览和发布台，暂不拆除。
+- 旧 MC 分支仅供历史查阅。新的 Minecraft 内容在独立 Wiki 提交。保留 `apps/home-vite-prototype/` 供本地兼容性检查。
+- 站点使用 pnpm 与独立锁文件。根目录已移除旧站专用依赖及 `docs:*` 命令。知识库构建仍保留 Cloudflare 配置所需的 `.vitepress/dist` 输出目录。
 - Cloudflare 四个个人站项目已启用精确构建监视路径与自定义预览分支。生产自动部署保持启用，配置如下。
 - 私人收件箱、内容暂存区、生成缓存不提交。大改动先创建短期功能分支，通过测试、预览、审查后合并。日常内容按站点分别提交。
 

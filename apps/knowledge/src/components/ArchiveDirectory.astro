@@ -12,7 +12,7 @@ for(const note of sorted){
 const label=(value:string)=>value==='undated'?'未标注日期':value.replace('-',' 年 ')+' 月';
 ---
 <div class="kb-wide-page kb-archive not-content" data-kb-archive>
-  <p class="kb-page-description">{articles.length} 篇公开文档，按更新时间倒序排列；缺少更新日期时使用创建日期。</p>
+  <p class="kb-page-description">{articles.length} 篇公开文档，按最近更新日期排列。<a class="kb-text-link" href="/archive/">按旧站栏目浏览 →</a></p>
   {years.size===0 ? <div class="kb-empty">暂未收录公开文档。</div> : <>
     <div class="kb-archive-toolbar"><label>年份<select data-archive-year><option value="">全部年份</option>{[...years].map(([year])=><option value={year}>{year==='undated'?'未标注日期':year+' 年'}</option>)}</select></label><nav class="kb-archive-jump" aria-label="月份跳转">{[...years].flatMap(([year,months])=>[...months].map(([month,notes])=><a href={'#archive-'+month} data-archive-link-year={year}>{label(month)} <small>{notes.length}</small></a>))}</nav></div>
     {[...years].map(([year,groups])=><section class="kb-archive-year" data-archive-group-year={year}>

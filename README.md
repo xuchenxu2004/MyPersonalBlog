@@ -10,6 +10,13 @@
 | 信息库 | [info.xuchenxu2004.com](https://info.xuchenxu2004.com) | `apps/info/` | `main` |
 | Minecraft | [mc.xuchenxu2004.com](https://mc.xuchenxu2004.com) | [独立仓库 Minecraft-Wiki](https://github.com/xuchenxu2004/Minecraft-Wiki) | `main` |
 
+## 旧站内容去向
+
+- 学习笔记已按主题迁到 `apps/knowledge/topics/`。从知识库「归档」进入 `/archive/`，可按旧站的五个栏目浏览。索引在 `apps/knowledge/archive/index.md`。
+- 博客的「快捷导航」沿用 `/nav/`。在 `apps/blog/src/data/quick-links.ts` 维护分组和链接。
+- 个人主页的 `apps/home/public/_redirects` 将旧文章和导航地址引到对应的新页面。修改笔记路径时请同步更新旧站索引和跳转。
+- Minecraft 的文章、金色西瓜、附魔书和相关图片由独立 Wiki 维护。原 VitePress 站点已从本工作区移出。
+
 ## 分支管理
 
 - `main` 是 GitHub 默认分支、四个 Astro 应用的生产分支和发布台的开发分支。

@@ -1,37 +1,13 @@
 {
   "packageManager": "pnpm@10.11.0",
   "devDependencies": {
-    "@braintree/sanitize-url": "^7.1.2",
-    "@iconify/json": "^2.2.433",
-    "@mdit-vue/plugin-frontmatter": "^3.0.2",
-    "@mdit-vue/shared": "^3.0.2",
-    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^25.1.0",
-    "canvas-confetti": "^1.9.4",
-    "cytoscape": "^3.33.1",
-    "cytoscape-cose-bilkent": "^4.1.0",
-    "dayjs": "^1.11.19",
-    "debug": "^4.4.3",
-    "markdown-it-task-checkbox": "^1.0.6",
-    "mermaid": "^11.12.2",
-    "unplugin-icons": "^23.0.1",
-    "vitepress": "^1.6.4",
-    "vitepress-markdown-timeline": "^1.2.2",
-    "vitepress-plugin-comment-with-giscus": "^1.1.15",
-    "vitepress-plugin-google-analytics": "^1.0.2",
-    "vitepress-plugin-group-icons": "^1.7.1",
-    "vitepress-plugin-mermaid": "^2.0.17",
-    "vitepress-protect-plugin": "^1.0.6",
-    "vitepress-theme-teek": "^1.5.4",
     "vue": "^3.5.27",
     "@vitejs/plugin-vue": "5.2.4",
     "vite": "5.4.21"
   },
   "type": "module",
   "scripts": {
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs",
     "home:dev": "pnpm --dir apps/home dev",
     "home:build": "pnpm --dir apps/home build",
     "home:preview": "pnpm --dir apps/home preview",
@@ -51,11 +27,6 @@
     "knowledge:install": "pnpm --dir apps/knowledge install --frozen-lockfile"
   },
   "dependencies": {
-    "busuanzi.pure.js": "^1.0.3",
-    "fast-glob": "^3.3.3",
-    "gray-matter": "^4.0.3",
-    "medium-zoom": "^1.1.0",
-    "nprogress-v2": "^1.1.10",
-    "xgplayer": "^3.0.23"
+    "gray-matter": "^4.0.3"
   }
 }

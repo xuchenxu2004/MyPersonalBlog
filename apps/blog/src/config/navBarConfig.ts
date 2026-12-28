@@ -130,6 +130,7 @@ export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
 		LinkPreset.Archive,
+		{ name: "快捷导航", url: "/nav/", icon: "material-symbols:explore" },
 		LinkPreset.About,
 		{
 			name: "Links", url: "#", icon: "material-symbols:link",

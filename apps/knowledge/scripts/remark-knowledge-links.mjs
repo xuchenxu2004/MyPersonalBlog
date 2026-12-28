@@ -7,6 +7,14 @@ export function remarkKnowledgeLinks() {
     const offset = filename.lastIndexOf(marker);
     const relative = offset < 0 ? '' : filename.slice(offset + marker.length);
     function visit(node) {
+      // Render collapsible Markdown without author-supplied HTML or event attributes.
+      if (node.type === 'containerDirective' && node.name === 'details') {
+        const label = node.children[0];
+        if (label?.data?.directiveLabel && label.children.length) {
+          node.data = { hName: 'details', hProperties: { open: Object.hasOwn(node.attributes || {}, 'open') } };
+          label.data = { hName: 'summary' };
+        }
+      }
       if (node.type === 'link' || node.type === 'definition') {
         const value = node.url || '';
         const match = value.match(/^([^?#]+\.md)([?#][\s\S]*)?$/i);

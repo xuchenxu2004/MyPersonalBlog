@@ -57,8 +57,10 @@ try {
   for (const tag of tags) writeDoc(staging, 'tags/'+tagSlug(tag)+'/index.md', {
     title: '标签：'+tag, description: '按标签浏览公开文档。', template:'splash', pagefind:false, prev:false, next:false,
   }, '');
-  const guide = matter(readFileSync(join(root, 'guide/index.md'), 'utf8'));
-  writeDoc(staging, 'guide/index.md', { title: guide.data.title || '内容维护指南' }, stripLeadingTitle(guide.content));
+  for (const relative of ['guide/index.md', 'archive/index.md']) {
+    const page = matter(readFileSync(join(root, relative), 'utf8'));
+    writeDoc(staging, relative, page.data, stripLeadingTitle(page.content));
+  }
   for (const topic of catalog) generateNode(staging, topic);
   if (existsSync(output)) rmSync(output, { recursive: true });
   renameSync(staging, output);

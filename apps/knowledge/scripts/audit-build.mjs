@@ -12,7 +12,7 @@ const flatten = nodes => nodes.flatMap(node => [node, ...flatten(node.children)]
 const excluded = [];
 const nodes = flatten(publicCatalog(excluded));
 const tags = new Set(nodes.filter(n => n.kind === 'article').flatMap(n => n.tags));
-const sections = ['/', '/posts/', '/categories/', '/archives/', '/tags/', '/search/', '/about/', '/reading/', '/guide/'];
+const sections = ['/', '/posts/', '/categories/', '/archives/', '/archive/', '/tags/', '/search/', '/about/', '/reading/', '/guide/'];
 const files = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
   const path = join(dir, entry.name);
   return entry.isDirectory() ? files(path) : [path];
@@ -39,7 +39,10 @@ const htmlFiles = files(root).filter(path => path.endsWith('.html'));
 const broken = [];
 let images = 0;
 for (const path of htmlFiles) {
-  const html = readFileSync(path, 'utf8');
+  // Example markup occurs both in Nova's copy button and as text in code blocks.
+  const html = readFileSync(path, 'utf8')
+    .replace(/\sdata-code=(?:"[^"]*"|'[^']*')/g, '')
+    .replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, '');
   const name = relative(root, path);
   const redirect = html.match(/<meta[^>]*http-equiv="refresh"[^>]*url=([^"]+)/i);
   if (redirect) {
