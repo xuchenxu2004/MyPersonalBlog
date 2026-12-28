@@ -11,12 +11,16 @@ cd apps/home
 pnpm install --frozen-lockfile
 pnpm dev       # http://127.0.0.1:5173
 pnpm check
-pnpm test
 pnpm build
+pnpm test
 pnpm preview   # http://127.0.0.1:4173
 ```
 
 安装后也可在仓库根目录运行 `pnpm home:dev`、`pnpm home:build` 和 `pnpm home:preview`。Cloudflare Pages 项目 `xu-home` 从 `main` 分支的 `apps/home` 执行 `pnpm build`，发布 `dist/`。修改 `apps/blog/src/content/` 也会触发主页构建。
+
+## 发布台
+
+`/studio/` 为站长登录与编辑页面。仅 `/studio/api/*` 由 Pages Functions 处理，普通 Astro 静态预览无法提供 GitHub 登录与发布。生产环境配置、操作与故障恢复见 [Xu. Studio](../../tools/publisher/README.md#在线发布台)。构建需要保留仓库内的 `tools/publisher/public/vendor/`。修改共享 Markdown 预览脚本时也要重新部署主页。
 
 ## 站点地址
 

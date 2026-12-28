@@ -1,6 +1,6 @@
 # XUCHENXU2004 · 个人站点架构
 
-[MyPersonalBlog](https://github.com/xuchenxu2004/MyPersonalBlog) 的默认分支和四个个人站的生产分支都是 `main`。四站各自生成静态文件，独立部署到 Cloudflare Pages。发布台只在本机运行。第五个导航入口 [Minecraft Wiki](https://mc.xuchenxu2004.com) 由[独立仓库](https://github.com/xuchenxu2004/Minecraft-Wiki)维护，本仓库的推送不会更新 Wiki。
+[MyPersonalBlog](https://github.com/xuchenxu2004/MyPersonalBlog) 的默认分支和四个个人站的生产分支都是 `main`。四站各自生成静态文件，独立部署到 Cloudflare Pages。发布台有站长网页版与 Mac 本机版。第五个导航入口 [Minecraft Wiki](https://mc.xuchenxu2004.com) 由[独立仓库](https://github.com/xuchenxu2004/Minecraft-Wiki)维护，本仓库的推送不会更新 Wiki。
 
 ## 应用和内容来源
 
@@ -13,11 +13,17 @@
 
 主页在构建时直接读取博客的公开文章，生成最近文章、Pagefind 搜索和 RSS。修改博客正文后要同时验证主页。知识库从主题目录生成导航与公开文档集合，修改源 Markdown 即可。信息库保留个人摘要和来源链接。
 
+## 在线写作和发布
+
+主页页脚的 [发布台](https://xuchenxu2004.com/studio/) 由 Astro 输出，`apps/home/functions/studio/api/[action].js` 仅处理 `/studio/api/*`。其余页面继续静态托管。站长登录使用 GitHub App，配置见 [在线发布台](tools/publisher/README.md#在线发布台)。服务端验证 GitHub 用户、仓库 ID、写入权限及请求来源。只允许向三个站点约定的普通文章和配图路径写入。
+
+在浏览器选取一篇笔记，审核时发送所选公开内容和处理后的图片。服务端返回有效期 15 分钟的审核凭证。点击发布后，服务端复核内容和版本，通过 GitHub 的 `createCommitOnBranch` 向 `main` 追加一笔提交。若审核过程中出现新提交，则拒绝覆盖。Cloudflare Pages 自动执行命中路径的构建，发布台回执只确认 GitHub 提交。线上写入不会自动更新 Mac 上的仓库。
+
 ## 本机写作和审核
 
-1. 在根目录执行 `pnpm install --frozen-lockfile` 和 `pnpm content:install`，再用 `pnpm content:studio` 打开 [本地发布台](http://127.0.0.1:4180/)。
+1. Mac 可直接双击 [Xu-Studio.command](Xu-Studio.command)。也可在根目录执行 `pnpm install --frozen-lockfile` 和 `pnpm content:install`，再用 `pnpm content:studio` 打开 [本地发布台](http://127.0.0.1:4180/)。
 2. 手动导入 Obsidian Markdown，默认保存到私人收件箱。选择公开去向、分类与发布状态后，检查正文、附件和写入路径。
-3. 保存后先验证目标站点，再提交公开文件。发布台不推送 Git。文章状态由 `publication` 管理，兼容博客的 `draft` 和信息库的 `published` 字段。
+3. 选择「一键发布」提交并推送本次公开文件，或先仅保存到本机并验证构建。文章状态由 `publication` 管理，兼容博客的 `draft` 和信息库的 `published` 字段。
 4. `private-inbox/` 与 `content-staging/` 在 Git 忽略范围内，另行备份。公开仓库中的草稿源码仍可能被读取，请勿在站点目录存放私人资料。
 
 详见[发布台](tools/publisher/README.md)、[Obsidian 工作流](OBSIDIAN-WORKFLOW.md)、[分类](CONTENT-TAXONOMY.md)、[元数据](CONTENT-METADATA.md)、[图片与附件](MEDIA-WORKFLOW.md)及[文章版本管理](ARTICLE-LIFECYCLE.md)。

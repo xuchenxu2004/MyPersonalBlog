@@ -19,7 +19,7 @@
     "content:install": "pnpm --dir tools/publisher install --frozen-lockfile",
     "content:studio": "node tools/publisher/server.mjs",
     "check:legacy": "node tools/check-legacy.mjs",
-    "content:test": "pnpm check:legacy && node --test tools/publisher/publisher.test.mjs tools/publisher/themes.test.mjs tools/publisher/preview.test.mjs",
+    "content:test": "pnpm check:legacy && node --test tools/publisher/git-publish.test.mjs tools/publisher/publisher.test.mjs tools/publisher/themes.test.mjs tools/publisher/preview.test.mjs",
     "knowledge:install": "pnpm --dir apps/knowledge install --frozen-lockfile"
   },
   "dependencies": {

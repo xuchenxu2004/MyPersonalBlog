@@ -10,6 +10,10 @@
 | 信息库 | [info.xuchenxu2004.com](https://info.xuchenxu2004.com) | `apps/info/` | `main` |
 | Minecraft | [mc.xuchenxu2004.com](https://mc.xuchenxu2004.com) | [独立仓库 Minecraft-Wiki](https://github.com/xuchenxu2004/Minecraft-Wiki) | `main` |
 
+## 发布文章
+
+主页页脚 → [发布台](https://xuchenxu2004.com/studio/) → GitHub 登录 → 选择站点 → 检查并预览 → 一键发布。首次使用需[配置站长登录](tools/publisher/README.md#首次启用站长登录)。在 Mac 上双击 [Xu-Studio.command](Xu-Studio.command) 可使用带私人收件箱的本机版。两种方式都支持直接提交和推送审核过的公开文章。
+
 ## 旧站内容去向
 
 - 学习笔记已按主题迁到 `apps/knowledge/topics/`。从知识库「归档」进入 `/archive/`，可按旧站的五个栏目浏览。索引在 `apps/knowledge/archive/index.md`。

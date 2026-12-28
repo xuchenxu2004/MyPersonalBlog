@@ -1,0 +1,169 @@
+---
+import Icon from '../../components/Icon.astro';
+import '../../studio/studio.css';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Xu. Studio · 内容发布台</title>
+    <script is:inline src="/studio/markdown-it.min.js" defer></script>
+    <script src="../../studio/client.js"></script>
+  </head>
+  <body>
+    <header class="top wrap">
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30" /> Xu. Studio</a>
+      <nav>
+        <a href="/"><Icon name="left" size={16} /> 个人主页</a>
+        <button id="logout" type="button" hidden>退出登录</button>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="gate" id="gate" aria-labelledby="welcome">
+        <div class="gate-card">
+          <div class="cover">
+            <strong>Xu. Studio</strong>
+            <span>xuchenxu2004.com</span>
+          </div>
+          <div class="sign-in">
+            <h1 id="welcome">登录发布台</h1>
+            <p>管理你的博客、知识库和精选信息。</p>
+            <a href="/studio/api/login" class="button primary" id="login" hidden><Icon name="github" /> 使用 GitHub 登录</a>
+            <p id="login-status" role="status">正在检查登录状态…</p>
+            <div id="setup" hidden>
+              <a class="button" href="https://github.com/xuchenxu2004/MyPersonalBlog/blob/main/tools/publisher/README.md#在线发布台" target="_blank" rel="noopener noreferrer">查看配置说明 <Icon name="arrow" size={16}/></a>
+              <a href="http://127.0.0.1:4180/">打开本机发布台</a>
+            </div>
+            <button class="button" type="button" id="retry" hidden>重新连接</button>
+            <noscript>请在浏览器中启用 JavaScript 后重试。</noscript>
+          </div>
+        </div>
+      </section>
+
+      <section id="studio" aria-labelledby="heading" hidden>
+        <div class="bar tools">
+          <h1 id="heading">新建文章</h1>
+          <div class="actions">
+            <button type="button" id="browse"><Icon name="archive" size={17}/> 内容管理</button>
+            <button type="button" id="new">＋ 新建</button>
+            <button type="button" id="import">导入 Markdown</button>
+            <input type="file" accept=".md,.markdown,text/markdown" id="note" hidden />
+          </div>
+        </div>
+        <p role="status" id="progress" hidden></p>
+        <div role="alert" class="error" id="error" hidden></div>
+        <button class="button" type="button" id="reload" hidden>重新读取站点</button>
+        <section id="receipt" class="panel" aria-labelledby="receipt-title" hidden>
+          <h2 id="receipt-title" tabindex="-1">已提交到 GitHub</h2>
+          <p id="submitted"></p>
+          <p>Cloudflare 将自动构建。部署完成后，正式页面才会显示本次修改。</p>
+          <div class="actions">
+            <a id="commit-link" target="_blank" rel="noopener noreferrer">查看提交 ↗</a>
+            <a id="site-link" target="_blank" rel="noopener noreferrer">查看网站 ↗</a>
+            <button class="button" id="continue" type="button">继续编辑</button>
+          </div>
+        </section>
+        <form id="editor" hidden autocomplete="off">
+          <div class="meta panel">
+            <label class="field">发布到
+              <select id="kind" required>
+                <option disabled value="">请选择站点</option>
+                <option value="blog">博客</option>
+                <option value="knowledge">知识库</option>
+                <option value="info">精选信息</option>
+              </select>
+            </label>
+            <label class="field" id="category-field">分类
+              <input id="category" placeholder="选择或输入分类" list="suggestions" maxlength="80" />
+              <datalist id="suggestions"></datalist>
+            </label>
+            <label class="field" id="topic-field" hidden>知识目录<select id="topic"></select></label>
+            <label class="field"><span id="date-label">发表日期</span><input id="date" type="date" required /></label>
+            <label class="field span-all">标题<input id="title" required maxlength="180" placeholder="给内容起个标题" /></label>
+            <label class="field span-all">摘要<input id="description" required maxlength="500" placeholder="用一两句话介绍这篇内容" /></label>
+            <label class="field span-all"><span id="url-label">来源网址</span><input type="url" id="url" maxlength="2000" placeholder="https://" /></label>
+            <details class="span-all" id="extra">
+              <summary>标签、文件名与更多属性</summary>
+              <div class="meta">
+                <label class="field">标签<input id="tags" placeholder="用逗号分隔" /></label>
+                <label class="field">文件名<input id="slug" pattern="[a-z0-9][a-z0-9\-]{0,79}" maxlength="80" placeholder="留空自动生成" /></label>
+                <label class="field" id="secondary-field"><span id="secondary-label">修订日期（选填）</span><input id="secondary-date" type="date" /></label>
+                <label class="field" id="order-field" hidden>目录排序<input type="number" id="order" min="0" max="9999" value="100" /></label>
+                <p class="span-all">文件名可用小写英文字母、数字和连字符，发布后不可修改。</p>
+              </div>
+            </details>
+          </div>
+          <div id="writing">
+            <div class="columns">
+              <section class="panel">
+                <div class="bar">
+                  <label for="body">Markdown 正文</label>
+                  <div class="actions">
+                    <button type="button" id="attach">＋ 添加配图</button>
+                    <input type="file" id="images" multiple accept="image/png,image/jpeg,image/webp" hidden />
+                    <a class="mobile" href="#preview">看预览 ↓</a>
+                  </div>
+                </div>
+                <textarea id="body" rows="14" maxlength="500000" spellcheck="false" placeholder="在这里写作，或从 Obsidian 导入 Markdown…"></textarea>
+                <p class="hint">最多 8 张 PNG、JPEG 或 WebP 静图。只发布正文引用的图片。</p>
+                <ul id="attachments"></ul>
+              </section>
+              <section class="panel" id="preview">
+                <div class="bar"><h2>实时预览</h2><small id="count"></small></div>
+                <article class="prose" id="live"></article>
+              </section>
+            </div>
+          </div>
+          <p id="info-note" hidden>精选信息只发布摘要、分类、标签和来源链接。正文与附件保留在当前编辑页。</p>
+          <div class="bar publish-bar">
+            <span id="draft">编辑内容只保留在当前页面。</span>
+            <button class="button primary" type="submit" id="preview-button">检查并预览 <Icon name="right" size={16}/></button>
+          </div>
+        </form>
+      </section>
+
+      <dialog id="library" aria-labelledby="library-heading">
+        <div class="bar">
+          <h2 id="library-heading">内容管理</h2>
+          <button type="button" id="close-library">关闭</button>
+        </div>
+        <div class="filters">
+          <select aria-label="筛选站点" id="filter">
+            <option value="">全部站点</option><option value="blog">博客</option><option value="knowledge">知识库</option><option value="info">精选信息</option>
+          </select>
+          <input type="search" id="search" aria-label="搜索标题或路径" placeholder="搜索标题或路径" autofocus />
+          <button type="button" id="refresh">刷新</button>
+        </div>
+        <div id="library-status" role="status"></div>
+        <div id="article-list"></div>
+      </dialog>
+
+      <dialog id="review" aria-labelledby="review-title">
+        <div class="bar">
+          <h2 id="review-title">发布前确认</h2>
+          <button type="button" id="back">返回编辑</button>
+        </div>
+        <div class="scroll">
+          <p id="operation"></p>
+          <code id="path"></code>
+          <ul id="warnings"></ul>
+          <article id="rendered" class="prose"></article>
+          <details id="source">
+            <summary>查看完整 Markdown 与文章属性</summary>
+            <pre id="raw" tabindex="0"></pre>
+          </details>
+        </div>
+        <div role="alert" class="error" id="publish-error" hidden></div>
+        <div class="bar confirm">
+          <span>确认公开以上内容并提交到 main 分支。预览有效期为 15 分钟。</span>
+          <button type="button" class="button primary" id="publish">一键发布</button>
+        </div>
+      </dialog>
+    </main>
+  </body>
+</html>

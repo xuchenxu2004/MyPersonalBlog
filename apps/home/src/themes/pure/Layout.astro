@@ -66,6 +66,7 @@ const enPath = pagePath('en', page);
     <footer class="pure-footer wrap">
       <div><span>© {new Date().getFullYear()} {site.name}</span><span class="credit">Astro · <a href="https://github.com/cworld1/astro-theme-pure">Pure</a></span></div>
       <div class="footer-links">
+        <a href="/studio/" data-studio-link>{lang === 'zh-CN' ? '发布台' : 'Studio'}</a>
         <a href={site.github} aria-label="GitHub"><Icon name="github" size={19}/></a>
         <a href="/rss/" aria-label="RSS" title="RSS"><Icon name="rss" size={19}/></a>
         <a href="#top" aria-label={t.top} title={t.top}><Icon name="up" size={19}/></a>

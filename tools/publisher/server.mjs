@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
+import { publish } from './git-publish.mjs';
 import { ROOT, catalog, parseImport, prepare, commit, getTemplate, listInbox, getInboxEntry, setInboxStatus, auditMedia, listArticles, getArticle, listArticleVersions, prepareArticleRestore } from './publisher.mjs';
 
 const PORT = 4180;
@@ -29,6 +30,7 @@ const deployment = {
 };
 let building = false;
 let preparing = false;
+let publishing = false;
 function reply(res, status, value) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(value));
@@ -36,7 +38,11 @@ function reply(res, status, value) {
 function prune() {
   const now = Date.now();
   for (const [key, item] of plans) if (item.expires < now) plans.delete(key);
-  while (plans.size >= 12) plans.delete(plans.keys().next().value);
+  while (plans.size >= 12) {
+    const next = [...plans].find(([, item]) => !item.pending);
+    if (!next) throw Error('请先处理待推送的本地提交。');
+    plans.delete(next[0]);
+  }
 }
 function registerPlan(res,plan) {
   prune();
@@ -137,10 +143,37 @@ export async function handlePublisherRequest(req, res) {
     if (pathname === '/api/inbox/read') return reply(res, 200, getInboxEntry(input.slug));
     if (pathname === '/api/inbox/status') return reply(res, 200, setInboxStatus(input.slug, input.digest, input.status));
     if (pathname === '/api/import') return reply(res, 200, parseImport(input.markdown, input.name));
-    if (pathname === '/api/commit') {
+    if (pathname === '/api/commit' || pathname === '/api/publish') {
+      if (publishing) return reply(res, 409, { error: '正在发布，请等待本次操作完成。' });
       const item = plans.get(input.id);
       if (!item || item.expires < Date.now()) throw new Error('预览已失效，请重新生成。');
       if (input.reviewed !== true) throw new Error('请确认已审核即将写入的内容。');
+      if (pathname === '/api/publish') {
+        if (Object.keys(input).some(key => !['id', 'reviewed', 'allowReplace'].includes(key)))
+          throw new Error('发布只接受审核预览编号和确认选项。');
+        publishing = true;
+        try {
+          const result = await publish(item, input.allowReplace === true);
+          plans.delete(input.id);
+          return reply(res, 200, result);
+        } catch (error) {
+          const detail = { error: error.message };
+          if (item.saved) {
+            Object.assign(detail, item.saved, { saved: true });
+            if (item.pending) {
+              item.expires = Date.now() + 15 * 60 * 1000;
+              plans.set(input.id, item);
+              const { sha } = item.pending;
+              Object.assign(detail, { sha, retryable: true, commitUrl: 'https://github.com/xuchenxu2004/MyPersonalBlog/commit/' + sha });
+            } else {
+              plans.delete(input.id);
+              detail.error = '已保存至本机。' + detail.error;
+            }
+          }
+          return reply(res, 400, detail);
+        } finally { publishing = false; }
+      }
+      if (item.pending) throw new Error('已生成本地提交，请重试推送或检查 Git 历史。');
       const result = commit(item.plan, input.allowReplace === true);
       plans.delete(input.id);
       return reply(res, 200, result);
@@ -156,4 +189,4 @@ export async function handlePublisherRequest(req, res) {
   }
 }
 
-if (import.meta.main) http.createServer(handlePublisherRequest).listen(PORT, '127.0.0.1', () => console.log('Xu. 本地内容发布台：' + ORIGIN + '/\n仅本机可访问，不会自动推送 GitHub。'));
+if (import.meta.main) http.createServer(handlePublisherRequest).listen(PORT, '127.0.0.1', () => console.log('Xu. 本地内容发布台：' + ORIGIN + '/\n仅本机可访问。保存只写本机，确认发布后推送至 GitHub main。'));

@@ -18,7 +18,8 @@
     "astro": "7.5.3",
     "@astrojs/vue": "7.1.7",
     "vue": "3.5.48",
-    "@astrojs/rss": "4.0.19"
+    "@astrojs/rss": "4.0.19",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "typescript": "5.9.3",

@@ -1,3 +1,4 @@
+import { mapOutsideCode, publicMarkdown, savedDiagrams, imageMarkup } from '../../apps/home/studio-content/markup.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync, renameSync, unlinkSync, readdirSync, createReadStream } from 'node:fs';
 import { dirname, basename, resolve, sep } from 'node:path';
@@ -257,39 +258,6 @@ export function setInboxStatus(slug, expectedDigest, status) {
   return { ...result, status, digest: hash(Buffer.from(markdown)) };
 }
 
-function mapOutsideCode(body, transform) {
-  let fence = null;
-  return body.split('\n').map(line => {
-    const marker = line.match(/^\s{0,3}(`{3,}|~{3,})/);
-    if (marker) {
-      if (!fence) fence = { char: marker[1][0], length: marker[1].length };
-      else if (marker[1][0] === fence.char && marker[1].length >= fence.length && /^\s{0,3}(?:`{3,}|~{3,})\s*$/.test(line)) fence = null;
-      return line;
-    }
-    if (fence || /^ {4}|^\t/.test(line)) return line;
-    // Preserve normal inline code spans; other text is subject to checks.
-    return line.split(/(`+[^`]*`+)/g).map((segment, i) => i % 2 ? segment : transform(segment)).join('');
-  }).join('\n');
-}
-
-const imageMarkup = /!\[\[([^\]\n]+)\]\]|!\[([^\]\n]*)\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+["'][^"']*["'])?\s*\)/g;
-
-// A revision may keep an authored diagram verbatim. Do not accept SVG uploads,
-// new references, or examples copied out of code blocks as existing assets.
-function savedDiagrams(previousBody) {
-  const diagrams = new Map();
-  if (!previousBody.includes('.svg')) return diagrams;
-  mapOutsideCode(previousBody, segment => {
-    for (const [markup, , , path] of segment.matchAll(imageMarkup)) {
-      if (path && /^\/(?:images|media)\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.svg$/.test(path)) {
-        diagrams.set(markup, (diagrams.get(markup) || 0) + 1);
-      }
-    }
-    return segment;
-  });
-  return diagrams;
-}
-
 async function preparePublicBody(body, files, kind, slug, topic, profile = 'standard', previousBody = '') {
   if (!Object.hasOwn(IMAGE_PROFILES, profile)) throw new Error('请选择有效的图片输出策略。');
   const selected = imageInputs(files);
@@ -375,17 +343,7 @@ async function preparePublicBody(body, files, kind, slug, topic, profile = 'stan
   }
   if (assets.size) warnings.push('新写入的图片已重新编码为 WebP，并检查不含原图 EXIF、IPTC、XMP 信息。请仍然检查画面本身有无私人信息或水印。');
   if (reusedPaths.size) warnings.push('沿用 '+reusedPaths.size+' 张站内既有图片，未重新编码或检查其历史元数据。');
-  return { body: converted, assets: [...assets.values()], warnings: [...new Set(warnings)] };
-}
-function publicMarkdown(body, title, kind) {
-  if (kind === 'knowledge') {
-    // VitePress expects a real Markdown H1; align an existing first H1 with metadata.
-    const first = body.match(/^\s*#\s+[^\n]+\n?/);
-    const heading = title.replace(/[\\`*_#\[\]]/g, char => '\\' + char).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
-    return first ? '# ' + heading + '\n\n' + body.slice(first[0].length).trimStart() : '# ' + heading + '\n\n' + body;
-  }
-  // The Astro article layout renders the H1 from frontmatter.
-  return body.replace(/^\s*#\s+[^\n]+\n?/, '').trimStart();
+  return { body: converted, assets: [...assets.values()], reusedPaths: [...reusedPaths], warnings: [...new Set(warnings)] };
 }
 export async function prepare(input) {
   if (!input || !kinds.has(input.kind)) throw new Error('请选择内容去向。');
@@ -403,7 +361,7 @@ export async function prepare(input) {
   }
   const selectedTags = normalizeTags(input.tags ?? [], vocabulary);
   const body = text(input.body ?? '', '正文', 500_000, kind === 'knowledge' || kind === 'blog');
-  let relative, data, content, topic = '', assets = [], warnings = [];
+  let relative, data, content, topic = '', assets = [], reusedPaths = [], warnings = [];
   if (kind === 'knowledge') {
     topic = text(input.topic, '知识分类', 500);
     if (!currentCatalog.topics.some(t => t.path === topic)) throw new Error('请选择存在的知识库分类。');
@@ -450,7 +408,7 @@ export async function prepare(input) {
   if (kind === 'knowledge' || kind === 'blog') {
     const prepared = await preparePublicBody(body, input.images ?? [], kind, slug, topic, input.imageProfile ?? 'standard',
       input.editPath ? previousNote.content : '');
-    ({ assets, warnings } = prepared);
+    ({ assets, reusedPaths, warnings } = prepared);
     content = publicMarkdown(prepared.body, title, kind);
     if (kind === 'blog' && !content.trim()) throw new Error('博客正文不能只有标题。');
     const source = url(input.url ?? '', false);
@@ -509,7 +467,7 @@ export async function prepare(input) {
   }
   if (JSON.stringify(input.tags ?? []) !== JSON.stringify(selectedTags)) warnings.push('已统一标签拼写并去除重复项：' + selectedTags.join('、') + '。请确认。');
   const markdown = matter.stringify(content ? '\n' + content.trim() + '\n' : '', data);
-  return { kind, relative, markdown, assets, warnings, publication, previousDigest: old?.digest ?? null };
+  return { kind, relative, markdown, assets, reusedPaths, warnings, publication, previousDigest: old?.digest ?? null };
 }
 
 // Only ordinary article paths are editable here. Topic indexes, templates,

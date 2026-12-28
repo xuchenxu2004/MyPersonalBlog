@@ -138,3 +138,52 @@ test('导入完成前继续编辑保留新内容，取消后可以重新选择�
   assert.equal(control('body').value,'文件正文');
   assert.equal(control('edit-error').textContent,'');
 });
+
+test('审核页只对可发布文章开放推送，连点不会重复提交，重新载入后显示回执', async () => {
+  const controls = new Map();
+  function get(id) {
+    if (!controls.has(id)) controls.set(id, {
+      value: '', options: [], addEventListener() {}, replaceChildren() {}, append() {}, insertBefore() {},
+      setAttribute() {}, querySelectorAll() { return []; },
+    });
+    return controls.get(id);
+  }
+  const radio = { value: 'private' };
+  const document = {
+    documentElement: { dataset:{} }, getElementById: get, addEventListener() {},
+    querySelector: s => s.includes('input') ? radio : get('token'),
+    querySelectorAll: () => [], createElement: () => ({append(){}}),
+  };
+  const requests = [];
+  const context = vm.createContext({
+    document, location:{hash:'#editor'}, window:{addEventListener(){},scrollTo(){}},
+    setTimeout(){}, clearTimeout(){},
+    fetch: async (url,options) => {
+      if (url === '/api/publish') {
+        requests.push(JSON.parse(options.body));
+        return {ok:true,json:async()=>({sha:'abcdef123456',url:'https://example.org/',commitUrl:'https://github.com/',path:'test.md',images:[]})};
+      }
+      if (url === '/api/articles/read') return {ok:true,json:async()=>({
+        title:'回执',kind:'blog',slug:'test',relative:'test.md',publication:'published',ignoredFields:[],body:'测试',
+      })};
+      return new Promise(()=>{});
+    },
+  });
+  vm.runInContext(readFileSync(new URL('public/app.js', import.meta.url),'utf8'),context);
+  const plan = {id:'review',kind:'blog',publication:'published',images:[],warnings:[],markdown:'正文'};
+  for (const props of [{kind:'private'},{publication:'draft'},{publication:'archived'},{restore:true}]) {
+    context.renderReview({...plan,...props});
+    assert.equal(get('online-action').hidden,true);
+  }
+  context.renderReview(plan);
+  assert.equal(get('online-action').hidden,false);
+  assert.equal(get('publish-now').disabled,true);
+  get('reviewed').checked=true;
+  context.updateSave();
+  await Promise.all([context.writeReviewed(true),context.writeReviewed(true)]);
+  assert.deepEqual(requests,[{id:'review',reviewed:true,allowReplace:false}]);
+  assert.equal(get('review-panel').hidden,false);
+  assert.equal(get('online-receipt').hidden,false);
+  assert.match(get('saved').textContent,/已推送至 GitHub/);
+  assert.doesNotMatch(get('saved').textContent,/重新载入失败/);
+});

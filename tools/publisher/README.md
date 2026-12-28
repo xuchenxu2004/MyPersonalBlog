@@ -1,8 +1,37 @@
 # XUCHENXU2004 内容发布台
 
-用于从 Obsidian 或其他 Markdown 编辑器，有选择地把内容写入个人站点项目。Node.js 24 + pnpm，无须新的服务、账号或数据库。
+Xu. Studio 支持发布到博客、知识库和精选信息。个人主页的最新文章与 RSS 随博客内容更新。Minecraft Wiki 使用独立仓库，未接入此发布台。
 
-## 启动
+## 在线发布台
+
+从主页页脚进入 [发布台](https://xuchenxu2004.com/studio/)，使用站长 GitHub 账号登录。可直接写作、导入单篇 Markdown，或在「内容管理」打开已提交的文章。导入后手动选择站点。博客和知识库可添加正文引用的 PNG、JPEG 或 WebP 静图，每次最多 8 张，原图单张不超过 15 MB、合计不超过 32 MB，浏览器转换为 WebP 后合计不超过 4 MB。需要动图或批量处理大图时使用本机版。
+
+1. 填写标题、分类或知识目录、摘要与正文。精选信息仅提交元数据与来源链接。
+2. 点「检查并预览」，此时才将表单和转换后的配图发给本站服务进行校验。核对发布位置、转换结果与完整 Markdown。审核有效期为 15 分钟。
+3. 点「一键发布」。服务端重新生成内容，核对审核版本、路径、图片和仓库状态。GitHub 一次提交文章与配图，Cloudflare 按路径部署相关站点。收到提交回执后可查看提交和正式页面，构建完成前仍可能看到旧页面。
+
+网页没有私人收件箱，也不读取 Mac 文件系统。未提交的编辑只在当前页面内存。登录过期可另开标签登录，再返回重新预览。如远端文章已变化，请先复制未提交的正文，再重新载入文章核对。网络中断时先查看 [最近提交](https://github.com/xuchenxu2004/MyPersonalBlog/commits/main/)，避免重复新建。撤销已发布内容可在 GitHub 恢复先前文件版本并重新部署。
+
+### 首次启用站长登录
+
+仅对正式域名启用。没有配置凭据、非站长账号、预览分支域名或缺少权限时，服务拒绝写入。
+
+1. 使用站长账号打开[预填的 GitHub App 注册页](https://github.com/settings/apps/new?name=xuchenxu2004-studio&url=https%3A%2F%2Fxuchenxu2004.com%2Fstudio%2F&callback_urls%5B%5D=https%3A%2F%2Fxuchenxu2004.com%2Fstudio%2Fapi%2Fcallback&public=false&webhook_active=false&contents=write)。确认仅本人可安装、关闭 Webhook、仓库 Contents 为 Read and write。回调地址为 `https://xuchenxu2004.com/studio/api/callback`。无需工作流、管理或组织权限。
+2. 创建后选 Install App，仅授予 `xuchenxu2004/MyPersonalBlog`。在应用设置中找到 Client ID 并生成 Client secret。不要将密钥写入源码、聊天、截图或前端环境变量。
+3. 在 [Cloudflare 控制台](https://dash.cloudflare.com/) 的 Workers & Pages → xu-home → Settings → Variables and Secrets 选择 Production。将 Client ID 存为 `STUDIO_CLIENT_ID`，将 Client secret **加密**保存为 `STUDIO_CLIENT_SECRET`。不要设置到预览环境。部署或重新部署主页后生效。
+4. 访问正式网址，确认 GitHub 授权后能加载文章列表。用无痕窗口验证未登录只能看到登录页。登录最长 8 小时，退出时会清除会话并请求撤销当前访问令牌。可在 GitHub 撤销应用授权或轮换密钥。
+
+技术说明见 [GitHub App 登录](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app)、[GitHub 单次提交](https://docs.github.com/en/graphql/reference/commits#createcommitonbranch)及 [Pages 加密变量](https://developers.cloudflare.com/pages/functions/bindings/#secrets)。
+
+## Mac 本机版
+
+在访达双击项目根目录的 [Xu-Studio.command](../../Xu-Studio.command)，会启动本机服务并打开浏览器。使用期间保留终端窗口，按 Control + C 停止。需要 Node.js 24、pnpm 和已登录 GitHub 的 Git。
+
+本机版适合整理私人资料、管理草稿、处理动图、保留本地历史与预览实际构建。选「可发布」并完成审核，点击「一键发布」即可提交和推送。选择「仅保存到本机」只写本地。私人、草稿、归档及历史恢复不提供推送按钮。
+
+为避免误发，发布前要求本地 `main` 与 GitHub 同步，待发布文件不能另有已暂存改动。其他未提交文件保留原状。推送中断可在原页面 15 分钟内重试同一次提交。若刚在网页发布过，本地仓库可能落后。可继续在网页编辑，或先同步本机仓库再用本机版。
+
+### 通过终端启动本机版
 
 在项目根目录执行：
 
@@ -20,7 +49,7 @@ pnpm content:studio
 
 工作台首页仅保留紧凑内容统计、最近编辑和快速导入。左侧导航精简为工作台、收件箱、内容编辑器、内容管理和站点维护。内容管理统一查看各站点，分类、标签和排序折叠在更多筛选中；媒体检查、博客排版预览、构建与设置集中在站点维护。切换页面保留当前编辑区，重新载入其他内容时仍要求确认覆盖未保存的内容。界面配色保存在本机浏览器。
 
-P0 沿用现有审核 Markdown 与保存机制，尚不包含实时站点主题渲染、自动双链解析、文件树或线上部署。
+P0 沿用现有审核 Markdown 与保存机制，尚不包含实时站点主题渲染、自动双链解析或文件树。
 
 ### 实时 Markdown 阅读预览
 
@@ -44,7 +73,7 @@ P0 沿用现有审核 Markdown 与保存机制，尚不包含实时站点主题�
 4. 如果需要发布本地图片，手动选择正文引用的文件。生成审核预览后，选择普通文章图、截图与图表或摄影照片策略，查看目标路径、完整 Markdown、处理后图片及大小、尺寸和提示。
 5. 公共站点新增默认草稿，确认发布状态、文件及公开范围，再点击保存。如目标文件已存在，需要额外确认，旧版会备份到私人目录。
 6. 对公开内容，可点击「验证本地构建」检查对应站点；打开站点预览前，需先在其他终端运行对应的 `pnpm knowledge:preview`、`pnpm blog:preview` 或 `pnpm info:preview`。知识库重新构建后若仍显示旧版，请重启预览进程。
-7. 保存只修改本机文件。推送至 `main` 后，Cloudflare Pages 自动构建受影响的站点。
+7. 审核后可选本机保存或一键发布。推送至 `main` 后，Cloudflare Pages 自动构建受影响的站点。
 
 导入过程中继续编辑会保留新输入，需重新选择文件。内容管理支持按来源域名搜索。修订已保存的文章可保留原有 SVG 插图的完整标记，新增插图仍需选择受支持的位图文件。
 
@@ -67,7 +96,7 @@ P0 沿用现有审核 Markdown 与保存机制，尚不包含实时站点主题�
 2. 在另一个终端运行 `pnpm blog:preview`，让本机博客保持在 4175 端口运行。
 3. 在发布台查看页面，或直接打开 [本机只读预览](http://127.0.0.1:4175/_themes/)。需要完整交互时，点击「打开完整页面」。
 
-预览只列出静态构建中的公开页面，不包含草稿或发布台凭证。构建失败时保留上一次可用的预览。发布台不会更改主题偏好或触发线上部署。
+预览只列出静态构建中的公开页面，不包含草稿或发布台凭证。构建失败时保留上一次可用的预览。排版预览不会更改主题偏好或触发线上部署。
 
 ## 维护已有文章
 
@@ -80,7 +109,7 @@ P0 沿用现有审核 Markdown 与保存机制，尚不包含实时站点主题�
 - 暂不批量处理笔记、自动解析文档双链或自动抓取网络图片。常见未转换的双链、原始 HTML、不可公开的链接会提示修正；检查不是完整的 Markdown 解析或隐私扫描，需人工审核相对链接、代码块、正文和图片。
 - 私人目录和覆盖备份被 Git 忽略，不参与站点构建；不等同于加密或独立备份。私人原始附件继续留在 Obsidian。Git 中的公开源码即便设置为草稿也不应包含私人内容。
 - 预览只在本机内存保留，15 分钟失效；用户确认后才能写入。服务重启会清除预览。未确认的内容不会写入目标文件。
-- 本地发布台不是线上 CMS，不会修改 Obsidian 原笔记、提交 Git、推送 GitHub 或触发部署。
+- 本地发布台不会修改 Obsidian 原笔记。仅在明确选择「一键发布」后提交和推送本次审核内容。
 
 ## 测试
 

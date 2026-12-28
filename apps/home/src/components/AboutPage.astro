@@ -55,7 +55,7 @@ const interests = getInterests(lang);
           {interests.map(item => <article class="glass-card life-card"><div class="card-icon"><Icon name={item.icon} size={24}/></div><h3>{item.title}</h3><p>{item.text}</p></article>)}
         </div>
       </section>
-      <footer class="site-footer"><span>© {new Date().getFullYear()} {site.name}</span><a href={homeUrl}>{t.backHome}<Icon name="right" size={16}/></a></footer>
+      <footer class="site-footer"><span>© {new Date().getFullYear()} {site.name}</span><a href="/studio/">{lang === 'zh-CN' ? '发布台' : 'Studio'}</a><a href={homeUrl}>{t.backHome}<Icon name="right" size={16}/></a></footer>
     </div>
   </main>
   <BackToTop client:idle lang={lang} target="#main"/>

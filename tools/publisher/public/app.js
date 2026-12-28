@@ -49,7 +49,7 @@ async function api(path, data) {
   }
   const res = await fetch('/api/' + path, options);
   const result = await res.json();
-  if (!res.ok) throw new Error(result.error || '请求失败。');
+  if (!res.ok) throw Object.assign(new Error(result.error || '请求失败。'), {detail:result});
   return result;
 }
 function error(id, message) { const el=$(id);el.textContent=message||'';el.hidden=!message; }
@@ -99,6 +99,7 @@ function invalidate() {
   $('asset-list').replaceChildren();
   $('save').disabled=true;
   $('saved').hidden=true;
+  $('online-receipt').hidden=true;
   $('build-area').hidden=true;
   $('source-actions').hidden=true;
   error('review-error','');
@@ -188,7 +189,7 @@ function applyKind() {
   $('category-options').replaceChildren();
   const values=value==='blog'?catalog.blogCategories:catalog.resourceCategories;
   for(const category of values){const opt=document.createElement('option');opt.value=category;$('category-options').append(opt);}
-  $('body-note').textContent=({private:'私人内容不会进入公开站点。附件继续保存在原 Obsidian 笔记中。',knowledge:'公开文档会自动连接到知识库目录。请检查所有正文、图片与引用。',blog:'审核后写入可发布文章，网站本身不会自动上线。',info:'公开信息库只发布上方摘要与来源链接，不会复制此处的正文。'})[value];
+  $('body-note').textContent=({private:'私人内容不会进入公开站点。附件继续保存在原 Obsidian 笔记中。',knowledge:'公开文档会自动连接到知识库目录。请检查所有正文、图片与引用。',blog:'选择「可发布」后，审核页可一键发布，也可只保存到本机。',info:'公开信息库只发布上方摘要与来源链接，不会复制此处的正文。'})[value];
   if (!['knowledge','blog'].includes(value)) selectedImages=[];
   renderImages();
   updateArticleLock();
@@ -244,7 +245,13 @@ function fileBase64(file) {
   });
 }
 function updateSave() {
-  $('save').disabled=writing||importing||!plan||!$('reviewed').checked||(plan.exists&&!$('replace').checked);
+  const locked=writing||importing||!plan||!$('reviewed').checked||(plan.exists&&!$('replace').checked);
+  const eligible=plan && plan.kind!=='private' && !plan.restore && plan.publication==='published';
+  $('online-action').hidden=!eligible;
+  $('publish-now').disabled=locked||!eligible;
+  $('save').disabled=locked||Boolean(plan?.pending);
+  $('save').hidden=Boolean(plan?.pending);
+  $('publish-now').textContent=writing && eligible ? '正在处理…' : plan?.pending?'重试推送':'一键发布';
 }
 function currentPayload(images) {
   return {
@@ -591,7 +598,9 @@ function renderReview(result){
   renderAssetPreviews(result.images);
   $('reviewed').checked=false;$('replace').checked=false;$('replace-field').hidden=!result.exists;
   $('review-label').textContent=result.kind==='private'?'我已经确认私人文件的内容与路径。':'我确认正文、来源、标签和图片均可公开，且不含私人信息。';
-  $('save').textContent=result.restore?'确认恢复历史版本':result.kind==='private'?'确认私人保存':result.exists?'确认更新文章':'确认写入'+(publicationNames[result.publication]||'源码');
+  const eligible=result.publication==='published'&&!result.restore;
+  $('save').className=eligible?'button local-save':'button primary';
+  $('save').textContent=result.restore?'确认恢复历史版本':result.kind==='private'?'确认私人保存':eligible?'仅保存到本机':'保存到本机';
   updateSave();
 }
 form.addEventListener('submit',async event=>{
@@ -612,26 +621,37 @@ form.addEventListener('submit',async event=>{
     renderReview(result);
     if(window.matchMedia('(max-width: 900px)').matches)$('review-heading').scrollIntoView({block:'start'});
   } catch(e) { error('edit-error',e.message);$('article-metadata').open=true; }
-  finally { $('preview-button').disabled=importing;$('preview-button').textContent='下一步：确认保存'; }
+  finally { $('preview-button').disabled=importing;$('preview-button').textContent='下一步：审核内容'; }
 });
 $('reviewed').addEventListener('change',updateSave);$('replace').addEventListener('change',updateSave);
-$('save').addEventListener('click',async()=>{
-  if(!plan||writing||importing)return;
+$('save').addEventListener('click',()=>writeReviewed(false));
+$('publish-now').addEventListener('click',()=>writeReviewed(true));
+async function writeReviewed(publish){
+  if(!plan||writing||importing||$(publish?'publish-now':'save').disabled)return;
   let refreshTags=false;
   const current=plan;const source=loadedEntry;writing=true;updateSave();error('review-error','');
   const controls=[...form.querySelectorAll('input,select,textarea,button')].filter(el=>!el.disabled);
   // Preserve the reviewed snapshot until the write response returns.
   controls.forEach(el=>el.disabled=true);
   try{
-    const result=await api('commit',{id:current.id,reviewed:$('reviewed').checked,allowReplace:$('replace').checked});
+    const result=await api(publish?'publish':'commit',{id:current.id,reviewed:$('reviewed').checked,allowReplace:$('replace').checked});
     let reloadWarning='';
     if(current.kind!=='private'){
       try{populateArticle(await api('articles/read',{path:result.path}));}
       catch(e){clearEditor();reloadWarning='\n已保存，但编辑区重新载入失败；请从文章管理重新载入。';}
     }
+    // Re-loading the saved note selects Live. Keep the receipt visible after writing.
+    switchPreview('review');
     $('preview').hidden=true;plan=null;
     $('empty-preview').hidden=true;
     $('saved').hidden=false;$('saved').textContent='已保存：'+result.path+(result.backup?'\n旧版本备份：'+result.backup:'')+(result.images.length?'\n已写入 '+result.images.length+' 张图片。':'')+'\n尚未推送 GitHub 或部署网站。'+reloadWarning;
+    if(publish){
+      $('saved').textContent=(result.unchanged?'GitHub 已有相同内容，本次未重复提交。':'已推送至 GitHub，等待 Cloudflare 构建部署。')+
+        '\n'+result.path+' · '+result.sha.slice(0,7)+reloadWarning;
+      $('online-receipt').hidden=false;
+      $('online-commit').href=result.commitUrl;
+      $('online-page').href=result.url;
+    }
     writtenKind=current.kind;cleanRevision=revision;
     $('build-area').hidden=current.kind==='private';
     $('build-log').hidden=true;
@@ -658,9 +678,17 @@ $('save').addEventListener('click',async()=>{
         loadedEntry={slug:note.slug,digest:note.digest,title:note.title,status:note.status};
       } catch {}
     }
-  }catch(e){error('review-error',e.message);}
+  }catch(e){
+    if(e.detail?.retryable){
+      current.pending=true;
+      error('review-error',e.message+'\n本地提交 '+e.detail.sha.slice(0,7)+' 已保留。网络故障可在 15 分钟内重试，版本冲突请先检查 Git。');
+    }else{
+      if(e.detail?.saved)plan=null;
+      error('review-error',e.message+(e.detail?.saved?' 请重新载入已保存的文章。':''));
+    }
+  }
   finally{controls.forEach(el=>el.disabled=false);writing=false;updateArticleLock();updateSave();if(refreshTags)api('catalog').then(data=>{catalog=data;renderTagOptions();}).catch(()=>{});}
-});
+}
 $('mark-processed').addEventListener('click',async()=>{
   if(!completedEntry||writing)return;
   const source=completedEntry;$('mark-processed').disabled=true;
@@ -695,7 +723,7 @@ const views = {
   drafts: ['待处理草稿','查看所有站点的草稿；草稿不等于私人存储。','articles-panel'],
   media: ['媒体资源','核对已公开图片、引用与重复文件。','media-panel'],
   themes: ['博客排版预览','查看 Mizuki 博客在不同屏幕上的效果。','themes-panel'],
-  publish: ['发布部署','独立验证各站点构建，保留人工上线流程。','publish-panel'],
+  publish: ['发布部署','在本机验证站点构建，正式发布请使用文章审核页。','publish-panel'],
   settings: ['系统设置','管理本机工作区的显示和使用说明。','settings-panel'],
 };
 const siteViews = ['knowledge','blog','info'];
