@@ -10,7 +10,7 @@ publication: published
 
 # Git 工作流｜提交、同步、分支与回退
 
-假设今天只想发布一篇笔记，但工作区里还有发布台和首页的改动。先把笔记单独做成一次提交，再决定何时推送。以下示例从博客仓库根目录执行，主开发分支以 `site-foundation` 为例。
+假设今天只想发布一篇笔记，但工作区里还有发布台和首页的改动。先把笔记单独做成一次提交，再决定何时推送。以下示例从博客仓库根目录执行，主开发分支以 `main` 为例。
 
 ## 只提交这篇笔记
 
@@ -40,7 +40,7 @@ git log --oneline --left-right HEAD...@{u}
 git diff --stat HEAD @{u}
 ```
 
-`@{u}` 代表当前分支跟踪的上游。如果没有上游，先用 `git branch -r` 找到远端分支，比较时写全名，例如 `origin/site-foundation`。计数左边是本地独有的提交，右边是上游独有的提交。最后一条比较双方文件最终内容。
+`@{u}` 代表当前分支跟踪的上游。如果没有上游，先用 `git branch -r` 找到远端分支，比较时写全名，例如 `origin/main`。计数左边是本地独有的提交，右边是上游独有的提交。最后一条比较双方文件最终内容。
 
 | 计数示例 | 下一步 |
 | --- | --- |
@@ -70,14 +70,14 @@ git status
 从干净且已同步的主开发分支开始。新电脑先按 [安装与连接指南](/topics/engineering/git/setup/) 克隆项目。
 
 ```sh
-git switch site-foundation
+git switch main
 git switch -c docs/git-notes
 ```
 
-完成编辑并提交后，团队协作可执行 `git push -u origin docs/git-notes`，在 GitHub 创建目标为 `site-foundation` 的拉取请求。若选择本地合并，则走下面这条路径：
+完成编辑并提交后，团队协作可执行 `git push -u origin docs/git-notes`，在 GitHub 创建目标为 `main` 的拉取请求。若选择本地合并，则走下面这条路径：
 
 ```sh
-git switch site-foundation
+git switch main
 git pull --ff-only
 git merge docs/git-notes
 ```
@@ -101,7 +101,7 @@ git merge docs/git-notes
 
 ```sh
 git fetch origin
-git worktree add -b fix/undo-post ../blog-fix origin/site-foundation
+git worktree add -b fix/undo-post ../blog-fix origin/main
 cd ../blog-fix
 git log -5 --oneline
 ```
