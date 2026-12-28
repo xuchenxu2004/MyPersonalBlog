@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="622" viewBox="0 0 800 622" role="img" aria-labelledby="title desc">
+  <title id="title">PR #1 如何把 15 次提交带进 main</title>
+  <desc id="desc">从上往下读。site-foundation 从主线 81b998f 分出，经 15 次提交到达 3979286，在 d9bc3d6 合入主线。其后还有 11 次提交，至 794425a。</desc>
+  <style>
+    text { font: 25px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1e3245; }
+    .id { font: 600 26px Menlo, Consolas, monospace; }
+    .branch { font: 700 26px Menlo, Consolas, monospace; }
+    .main { fill: #1652a3; }
+    .feature { fill: #00685d; }
+    .note { font-size: 22px; fill: #496071; }
+  </style>
+  <rect width="800" height="622" rx="24" fill="#f4f7fa"/>
+  <rect x="278" y="27" width="496" height="366" rx="17" fill="#e2f3ef"/>
+  <text x="43" y="65" class="branch main">main</text>
+  <text x="307" y="65" class="branch feature">site-foundation</text>
+  <text x="741" y="64" text-anchor="end" class="feature">15 次提交</text>
+  <g stroke-width="6" fill="none">
+    <path stroke="#215eb0" d="M65 111V447M65 539V564"/>
+    <path stroke="#215eb0" d="M65 465V535" stroke-dasharray="6 9"/>
+    <path stroke="#008375" d="M65 111C65 190 327 157 327 218M327 297V344C327 417 156 446 65 446"/>
+    <path stroke="#008375" d="M327 219V294" stroke-dasharray="6 9"/>
+  </g>
+  <g stroke-width="5" fill="#fff">
+    <circle cx="65" cy="111" r="12" stroke="#215eb0"/>
+    <circle cx="327" cy="218" r="11" stroke="#008375"/>
+    <circle cx="327" cy="297" r="11" stroke="#008375"/>
+    <circle cx="327" cy="344" r="11" stroke="#008375"/>
+    <circle cx="65" cy="446" r="17" stroke="#215eb0"/>
+    <circle cx="65" cy="570" r="12" stroke="#215eb0"/>
+  </g>
+  <circle cx="65" cy="446" r="8" fill="#008375"/>
+  <text x="98" y="119" class="id main">81b998f</text>
+  <text x="100" y="273" class="note">主线等待合并</text>
+  <text x="306" y="114" class="feature">从左侧的旧主线分出</text>
+  <text x="355" y="226" class="id feature">46953c4</text>
+  <text x="495" y="226">搭建四站框架</text>
+  <text x="355" y="265" class="note">中间省略 12 次提交</text>
+  <text x="355" y="305" class="id feature">ae7f900</text>
+  <text x="495" y="305">新增 Git 专题</text>
+  <text x="355" y="352" class="id feature">3979286</text>
+  <text x="495" y="352">四站图标</text>
+  <text x="99" y="488" class="id main">d9bc3d6</text>
+  <text x="261" y="488">合并 PR #1</text>
+  <text x="99" y="531" class="note">合并后又提交 11 次（含下方这次）</text>
+  <text x="99" y="578" class="id main">794425a</text>
+  <text x="261" y="578">修复手机导航</text>
+</svg>
