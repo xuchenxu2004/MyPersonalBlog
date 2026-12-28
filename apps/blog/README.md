@@ -7,7 +7,7 @@
 - `pnpm check`：Astro 类型检查。
 - `pnpm build`：构建静态页面、检查全局样式、生成 Pagefind 索引、检查字体加载。
 - `pnpm preview`：构建产物预览 4175。
-- Cloudflare Pages 项目 `xu-blog`，生产分支 `site-foundation`，构建根目录 `apps/blog`，命令 `pnpm build`，输出 `dist`。无需调整域名。
+- Cloudflare Pages 项目 `xu-blog`，生产分支 `main`，构建根目录 `apps/blog`，命令 `pnpm build`，输出 `dist`。无需调整域名。
 
 ## 内容兼容
 文章仍使用 `src/content/posts/*.md`；原 `date`、`draft`、`publication`、`updated`、分类与标签格式不变；加载器映射到 Mizuki 的 `published`。仅明确 `draft: false` 且 publication 缺省或为 published 的文章可见。原 `/posts/<文件名>/` 路由保持。发布台和个人主页继续读取原有文章目录。草稿可保留在源码中，但请勿将私人内容提交 Git。
