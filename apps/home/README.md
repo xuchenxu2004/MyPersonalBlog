@@ -1,6 +1,8 @@
 # Xu · Personal home
 
-Astro 静态页面 + Vue 交互组件。与原有 VitePress 知识库独立安装、独立构建。当前中文主页为 `/`，英文主页为 `/en/`；关于我独立页面为 `/about/` 与 `/en/about/`。
+Astro 静态页面 + Vue 交互组件。与知识库独立安装、独立构建。当前中文主页为 `/`，英文主页为 `/en/`；关于我独立页面为 `/about/` 与 `/en/about/`。
+
+Cloudflare Pages 项目 `xu-home` 从 `main` 分支的 `apps/home` 运行 `pnpm build` 并发布 `dist`。主页搜索和 RSS 读取博客文章，修改 `apps/blog/src/content/` 也会触发主页构建。
 
 ## 本地开发
 
