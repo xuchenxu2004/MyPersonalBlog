@@ -1,6 +1,6 @@
 # XUCHENXU2004 · 个人站点架构
 
-五个独立静态站（四个 Astro 应用与一个 VitePress Minecraft 专题站），同一 GitHub 仓库，独立构建与部署。GitHub 默认分支为 `site-foundation`；MC 生产分支为 `minecraft-blog`。下表为四个 Astro 应用的开发及预览端口，MC 配置见后文。
+本仓库维护四个 Astro 应用，使用 `main` 分支，各自构建和部署。Minecraft Wiki 在[独立仓库](https://github.com/xuchenxu2004/Minecraft-Wiki)维护。
 
 | 站点 | 技术 | 位置 | 开发端口 | 预览端口 | 构建产物 |
 | --- | --- | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ pnpm info:build
 
 ## 生产部署
 
-四个站点使用 Cloudflare Pages 的独立项目，共用 GitHub 仓库 `xuchenxu2004/MyPersonalBlog`。目前四个项目均以 `site-foundation` 为生产分支、启用自动部署；首次生产提交为 `46953c4`。旧 `main` 及既有 `mypersonalblog` 项目继续保留。
+四个站点使用 Cloudflare Pages 的独立项目，共用 GitHub 仓库 `xuchenxu2004/MyPersonalBlog`。2026-12-28 通过 [PR #1](https://github.com/xuchenxu2004/MyPersonalBlog/pull/1) 将四站的 15 个提交合入 `main`。GitHub 默认分支、自动检查和四站生产分支统一使用 `main`。四个项目均已开启自动部署。
 
 | 站点 | 项目名 | 正式域名 | Pages 地址 | 构建根目录 | 构建命令 | 输出目录（相对根目录） |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -79,14 +79,14 @@ PUBLIC_INFO_URL=https://info.xuchenxu2004.com
 
 四个正式站点已通过 HTTPS 访问及跨站导航验证。`www` 原先关联于旧 `mypersonalblog` 项目，现已解除该域名关联并重新绑定 `xu-home`；DNS 已核对，控制台显示活动且 SSL 已启用，但后续浏览器验收已确认 `www` 显示新版主页。`www` 目前是主页别名而非强制重定向，避免历史根域到 `www` 的永久跳转缓存造成循环。
 
-旧站项目 `mypersonalblog`（`mypersonalblog-3kn.pages.dev`）与 `main` 保留。切换前两条原始 DNS 记录如下，供必要时经确认回退：
+以下为 2026-12-22 切换前的历史 DNS 记录。分支整合无需调整域名和 DNS。
 
 | DNS 名称 | 类型 | 原目标 | 原代理 | 原 TTL |
 | --- | --- | --- | --- | --- |
 | @ | CNAME | www.xuchenxu2004.com | 仅 DNS | 自动 |
 | www | CNAME | xuchenxu2004.github.io | 仅 DNS | 自动 |
 
-回退前应解除相应新 Pages 自定义域关联，再恢复原解析；不应直接删除新旧项目。博客、知识库、信息库可独立保留。无需转移域名注册商，也不部署本地内容发布台。
+如需回退某一站点，可先恢复对应 Pages 项目中上一次成功的生产部署，再在 `main` 上修复或撤销问题提交。
 
 Cloudflare 参考：[Monorepos](https://developers.cloudflare.com/pages/configuration/monorepos/)、[Build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/)、[Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)。
 
@@ -102,9 +102,9 @@ Obsidian 日常写作与信息管理参见 [工作流手册](OBSIDIAN-WORKFLOW.m
 
 统一文章状态通过 `publication` 管理，保持兼容的博客 `draft`、信息库 `published` 字段；知识库实际排除草稿/归档路由。发布台支持重新编辑、历史快照及审核恢复，参见 [文章生命周期与版本管理](ARTICLE-LIFECYCLE.md)。
 
-## 2026-12-25：MC 专题站及 GitHub 分支更新
+## 历史记录 · 2026-12-25 MC 专题站及 GitHub 分支更新
 
-本节更新并替代前文有关旧 VitePress 站点和 `main` 生产部署的描述。原 `mypersonalblog` Pages 项目现作为 Minecraft 专题站，正式域名 `https://mc.xuchenxu2004.com` 已验证活动且 HTTPS 首页、攻略及旧站归档可访问。生产分支为 `minecraft-blog`，首次生产提交 `29e9f16`。四个 Astro 站点仍使用 `site-foundation`。
+以下记录保留当日配置。当前四站部署以本文的「生产部署」一节为准。原 `mypersonalblog` Pages 项目现作为 Minecraft 专题站，正式域名 `https://mc.xuchenxu2004.com` 已验证活动且 HTTPS 首页、攻略及旧站归档可访问。生产分支为 `minecraft-blog`，首次生产提交 `29e9f16`。四个 Astro 站点仍使用 `site-foundation`。
 
 | 项目 | 配置 |
 | --- | --- |
@@ -128,7 +128,7 @@ Obsidian 日常写作与信息管理参见 [工作流手册](OBSIDIAN-WORKFLOW.m
 
 GitHub 仓库默认分支已由 `main` 切换到 `site-foundation`，保留全部四个远程分支。新克隆和默认 Pull Request 目标使用 `site-foundation`；MC 相关变更须明确以 `minecraft-blog` 为目标。Cloudflare Pages 的生产分支、域名及构建目录不因默认分支切换而调整。历史分支不合并、不删除、不作为日常开发目标。原 `.github/workflows/deploy.yml` 的 GitHub Pages 旧版工作流保留在历史 `main` 分支；两个生产分支改用各自的 `ci.yml`，与 Cloudflare 生产部署相互独立。
 
-现有本地克隆可执行 `git remote set-head origin site-foundation` 更新远程默认引用；无需切换或合并已有工作区，也不应提交未审核的其他改动。
+2026-12-28 后，已有克隆可先检查 `git status -sb`，妥善保存未提交的修改，再执行 `git fetch origin`、`git remote set-head origin -a`、`git switch main` 和 `git merge --ff-only origin/main`。
 
 ### 2026-12-25 构建维护补充
 
@@ -142,25 +142,24 @@ MC 栏目页统一将 Markdown 标题放在组件脚本之前，避免主题自�
 
 - 首页最近文章、Pagefind 全文索引以及 RSS 共用博客公开文章筛选条件，在构建时从同仓库读取；草稿和归档内容不进入输出。搜索  `/search/`、`/en/search/` 的结果链接直接指向博客独立域名。
 - RSS 订阅源 `/rss.xml`，浏览器可通过 `/rss/` 查看兼容预览。字体由官方 Fontshare 接口在构建时下载并自托管，下载失败时通过官方样式表回退。
-- Cloudflare Pages 项目仍为 `xu-home`，使用 `site-foundation`、根目录 `apps/home`、`pnpm build` 与 `dist` 输出目录。博客内容更新后需重新构建主页以同步搜索和订阅。
+- Cloudflare Pages 项目仍为 `xu-home`，使用 `main`、根目录 `apps/home`、`pnpm build` 与 `dist` 输出目录。博客内容更新后需重新构建主页以同步搜索和订阅。
 - 源码对照与交互验收依据见 [Pure 主题审核记录](apps/home/PURE-AUDIT.md)。独立站点内容、工作台未审改动与 MC 专题分支保持原样。
 
 ## 长期维护规范
 
-- `site-foundation` 的生产站点由 Cloudflare Pages 独立构建；GitHub Actions `ci.yml` 仅做构建和测试，不负责发布。旧 GitHub Pages 工作流在历史 `main` 中保留。
+- `main` 的推送和面向该分支的拉取请求均触发 GitHub Actions `ci.yml`，验证四站和本地发布台。Cloudflare Pages 负责生产部署。
 - `minecraft-blog` 独立构建；日常提交不能混入个人站点工作区的 `docs/` 实验副本。历史源文件和 `apps/home-vite-prototype/` 暂作为只读兼容资料保留，待独立备份核对并完成正在开发的改动后再决定迁移；不作为生产入口。
 - 使用 pnpm 与独立锁文件；历史 npm 锁文件由 `main` 保留。根目录依赖仍用于 VitePress 历史预览和发布台，暂不拆除。
-- Cloudflare 五个项目已启用精确构建监视路径与自定义预览分支。生产自动部署保持启用，配置如下。
+- Cloudflare 四个个人站项目已启用精确构建监视路径与自定义预览分支。生产自动部署保持启用，配置如下。
 - 私人收件箱、内容暂存区、生成缓存不提交。大改动先创建短期功能分支，通过测试、预览、审查后合并。日常内容按站点分别提交。
 
 ### 构建范围（Cloudflare Pages 已配置）
 
 | 项目 | 包含路径 | 预览分支 |
 | --- | --- | --- |
-| xu-home | `apps/home/*`、`apps/blog/src/content/*` | 所有非生产分支，排除 `minecraft-blog`、`main`、`archive/*`、`mc/*` |
+| xu-home | `apps/home/*`、`apps/blog/src/content/*` | 所有非生产分支，排除 `minecraft-blog`、`site-foundation`、`archive/*`、`mc/*` |
 | xu-blog | `apps/blog/*` | 同上 |
 | xu-knowledge | `apps/knowledge/*`、`package.json`、`pnpm-lock.yaml` | 同上 |
 | xu-info | `apps/info/*` | 同上 |
-| mypersonalblog | `docs/*`、`package.json`、`pnpm-lock.yaml`、`tsconfig.json`、`modules.d.ts` | 仅 `mc/*` |
 
 主页同时依赖博客文章内容，用于搜索、RSS 与近期文章；改变博客内容会触发主页构建。站点配置、主题与内容须位于对应监视目录。仅修改文档或 CI 时，通常无需触发生产构建。功能分支建议使用 `feature/…`（个人站点）或 `mc/…`（MC）。
