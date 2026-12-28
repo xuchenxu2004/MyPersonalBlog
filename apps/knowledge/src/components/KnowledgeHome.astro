@@ -1,0 +1,29 @@
+---
+import { articles } from '../lib/catalog';
+import NoteList from './NoteList.astro';
+import TopicGrid from './TopicGrid.astro';
+const recent = [...articles].sort((a,b) => (b.updated || b.created || '').localeCompare(a.updated || a.created || '') || a.title.localeCompare(b.title,'zh-CN')).slice(0,6);
+---
+<div class="kb-home kb-landing not-content">
+  <section aria-labelledby="kb-category-heading">
+    <div class="kb-section-header">
+      <h2 id="kb-category-heading">知识分类</h2>
+      <a href="/categories/">全部分类 <span aria-hidden="true">→</span></a>
+    </div>
+    <TopicGrid />
+  </section>
+  <section aria-labelledby="kb-recent-heading">
+    <div class="kb-section-header"><h2 id="kb-recent-heading">最近更新</h2><a href="/archives/">更新归档 <span aria-hidden="true">→</span></a></div>
+    {recent.length ? <NoteList notes={recent} location library /> : <div class="kb-empty">暂未收录公开文档。</div>}
+  </section>
+</div>
+<script>
+  // Preserve bookmarks of the former list-first homepage.
+  const params = new URLSearchParams(location.search);
+  const listKeys = ['q', 'topic', 'tag', 'sort'];
+  if (params.get('view') === 'topics') location.replace('/categories/');
+  else if (listKeys.some(key => params.has(key))) {
+    params.delete('view');
+    location.replace('/posts/?' + params.toString());
+  }
+</script>

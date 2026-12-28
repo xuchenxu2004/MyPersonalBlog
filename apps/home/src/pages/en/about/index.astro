@@ -1,0 +1,6 @@
+---
+const AboutPage = import.meta.env.PUBLIC_HOME_THEME === 'legacy'
+  ? (await import('../../../components/AboutPage.astro')).default
+  : (await import('../../../themes/pure/About.astro')).default;
+---
+<AboutPage lang="en"/>

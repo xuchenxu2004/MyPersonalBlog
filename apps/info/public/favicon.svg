@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>XUCHENXU2004 · 信息库</title>
+  <linearGradient id="jade" x2="75%" y2="100%">
+    <stop stop-color="#15b697"/>
+    <stop offset="1" stop-color="#006658"/>
+  </linearGradient>
+  <rect width="64" height="64" rx="16" fill="url(#jade)"/>
+  <rect x="8" y="13" width="48" height="11" rx="4" fill="#acffdb"/>
+  <path fill="#fff" fill-rule="evenodd" d="M12 28h40v17q0 6-6 6H18q-6 0-6-6Zm14 6a3 3 0 0 0 0 6h12a3 3 0 0 0 0-6Z"/>
+</svg>

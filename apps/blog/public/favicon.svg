@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>XUCHENXU2004 · 博客</title>
+  <linearGradient id="sunset" x2="75%" y2="100%">
+    <stop stop-color="#ff8348"/>
+    <stop offset="1" stop-color="#dc314a"/>
+  </linearGradient>
+  <rect width="64" height="64" rx="16" fill="url(#sunset)"/>
+  <path fill="#ffdb96" d="m31 16 5-5q3-3 6 0l11 11q3 3 0 6l-5 5Z"/>
+  <path fill="#fff" d="M27 19 45 37 41 44Q40 46 38 46.5L14 53 27 40a6 6 0 1 0-3-3L11 50 17.5 26Q18 24 20 23Z"/>
+</svg>

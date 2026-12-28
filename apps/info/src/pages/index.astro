@@ -1,0 +1,54 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ResourceCard from '../components/ResourceCard.astro';
+import CollectionCard from '../components/CollectionCard.astro';
+import { getPublicResources, getCategories, getCollections, categoryHref, categorySymbols } from '../lib/resources';
+const resources = await getPublicResources();
+const categories = getCategories(resources).map(name=>({name,count:resources.filter(entry=>entry.data.category===name).length}));
+const collections = getCollections(resources).filter(collection=>collection.resources.length>0);
+---
+<SiteLayout title="信息库" section="home" description="收集、整理与分享值得保留的互联网资源。">
+  <div class="home-page">
+    <section class="home-hero">
+      <h1>信息库<span>.</span></h1>
+      <p>收集、整理与分享值得保留的互联网资源。</p>
+      <form class="search-box home-search" action="/resources/" method="get" role="search">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+        <input type="search" name="q" id="home-query" aria-label="搜索全部资源" placeholder={`搜索 ${resources.length} 条资源（名称、来源、标签）`} autocomplete="off"/>
+        <kbd id="home-shortcut">⌘ K</kbd><button type="submit" class="search-submit">搜索</button>
+      </form>
+      <div class="home-stats"><span><strong>{resources.length}</strong> 条公开资源</span><span class="stat-separator"></span><span><strong>{categories.filter(c=>c.count>0).length}</strong> 个已收录分类</span><a href="/resources/">浏览全部资源 →</a></div>
+    </section>
+    <section class="home-section">
+      <div class="home-section-heading"><h2>资源分类</h2><a href="/resources/">全部分类 →</a></div>
+      <div class="category-tiles">
+        {categories.map(c=><a class="category-tile" href={categoryHref(c.name)}><span class="tile-icon" aria-hidden="true">{categorySymbols[c.name]||'·'}</span><span class="tile-name">{c.name}</span><span class="tile-count">{c.count}</span></a>)}
+      </div>
+    </section>
+    {collections.length>0 && <section class="home-section">
+      <div class="home-section-heading"><h2>专题合集</h2><a href="/collections/">全部专题 →</a></div>
+      <div class="collection-grid">{collections.map(collection=><CollectionCard collection={collection}/>)}</div>
+    </section>}
+    <section class="home-section">
+      <div class="home-section-heading"><h2>最近收录</h2><a href="/archive/">查看归档 →</a></div>
+      {resources.length ? <div class="home-resource-grid">{resources.slice(0,6).map(entry=><ResourceCard entry={entry}/>)}</div> : <p class="empty">暂无公开资源。</p>}
+    </section>
+  </div>
+</SiteLayout>
+<script is:inline>
+  // Compatibility for the former single-page directory, including publisher/tag links.
+  const previous = new URLSearchParams(location.search);
+  if (['q','category','tag'].some(key=>previous.has(key))) {
+    const next = new URL('/resources/',location.origin);
+    for (const key of ['q','category','tag']) if(previous.has(key)) next.searchParams.set(key,previous.get(key));
+    location.replace(next.href);
+  }
+</script>
+<script>
+  const input = document.querySelector<HTMLInputElement>('#home-query');
+  if(!/Mac|iPhone|iPad/.test(navigator.userAgent)) document.querySelector('#home-shortcut')!.textContent='Ctrl K';
+  document.addEventListener('keydown',event=>{
+    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();input?.focus();}
+    else if(event.key==='Escape'&&document.activeElement===input) input?.blur();
+  });
+</script>

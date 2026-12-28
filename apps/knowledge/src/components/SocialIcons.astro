@@ -1,0 +1,8 @@
+---
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import { sectionLinks } from '../lib/navigation.mjs';
+---
+<nav class="kb-header-portals" aria-label="站点导航">
+  {sectionLinks.map(item => <a href={item.link}>{item.label}</a>)}
+</nav>
+<Default />
