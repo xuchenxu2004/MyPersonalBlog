@@ -145,13 +145,19 @@
   }
 }
 
+/* 为搜索、目录、外观、主题和菜单保留完整的触控区域。 */
+@media (width < 540px) {
+  #navbar .navbar-home { padding-inline: .25rem; }
+  #navbar .navbar-home img { margin-inline-end: 0; }
+  #navbar .navbar-title { display: none; }
+}
+
 /* 小屏手机优化 */
 @media (width < 480px) {
   #navbar > div {
     border-radius: 0.5rem;
     margin: 0;
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding-inline: .5rem;
     max-width: none;
     width: 100%;
   }

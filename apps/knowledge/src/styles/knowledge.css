@@ -381,6 +381,20 @@ html[data-kb-reader-table="scroll"] .sl-markdown-content table { display:block; 
   .kb-reading-controls { grid-template-columns:1fr 1fr; gap:.7rem; }
   .kb-dialog { padding:1rem; }
 }
+@media (max-width: 460px) {
+  .kb-header .kb-brand {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:2px;
+    line-height:1.15;
+    font-size:clamp(11px,3.5vw,15px);
+  }
+  .kb-brand .kb-brand-name { font-size:inherit; }
+  .kb-brand .kb-brand-label { font-size:12px; }
+  .kb-header-actions { flex:none; gap:2px; }
+  .kb-header-search, .kb-header-search site-search button[data-open-modal],
+  .kb-header-actions .kb-icon-button { width:40px; min-width:40px; }
+}
 @media print {
   header,nav.sidebar,.right-sidebar-container,.kb-article-tools,.kb-related,.kb-site-footer,.kb-dialog,.kb-image-dialog,.pagination,.kb-back-top,.kb-progress { display:none!important; }
   .main-frame { padding:0!important; } .main-pane { width:100%!important; }
