@@ -39,7 +39,7 @@ export default defineConfig({
     description: '系统整理学习笔记、实践经验与跨主题知识。',
     defaultLocale: 'root',
     locales: { root: { label: '简体中文', lang: 'zh-CN' } },
-    favicon: '/favicon.svg',
+    favicon: '/favicon.svg?v=2',
     head: process.env.CF_PAGES_COMMIT_SHA ? [{ tag: 'meta', attrs: { name: 'knowledge-build', content: process.env.CF_PAGES_COMMIT_SHA } }] : [],
     social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/xuchenxu2004' }],
     lastUpdated: false,

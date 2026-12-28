@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#314b53"/><path d="M18 16h7l7 12 7-12h7L35.5 32 46 48h-7L32 36l-7 12h-7l10.5-16Z" fill="#f8f4e8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>XUCHENXU2004 · 知识库</title>
+  <linearGradient id="iris" x2="75%" y2="100%">
+    <stop stop-color="#8185ff"/>
+    <stop offset="1" stop-color="#4832c8"/>
+  </linearGradient>
+  <rect width="64" height="64" rx="16" fill="url(#iris)"/>
+  <path fill="#fff" d="M30 21Q23 15 12 15q-4 0-4 4v22q0 4 4 4 10 0 18 6Z"/>
+  <path fill="#c2e5ff" d="M34 21q7-6 18-6 4 0 4 4v22q0 4-4 4-10 0-18 6Z"/>
+</svg>

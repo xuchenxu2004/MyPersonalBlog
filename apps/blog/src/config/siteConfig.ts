@@ -186,7 +186,7 @@ export const siteConfig: SiteConfig = {
 	},
 	showCoverInContent: true, // 在文章内容页显示文章封面
 	generateOgImages: false, // 启用生成OpenGraph图片功能,注意开启后要渲染很长时间，不建议本地调试的时候开启
-	favicon: [{ src: "/xu-preview.svg" }],
+	favicon: [{ src: "/favicon.svg" }],
 
 	showLastModified: true, // 控制"上次编辑"卡片显示的开关
 	pageProgressBar: {

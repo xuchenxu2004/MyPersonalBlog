@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#314b53"/><path d="M18 16h7l7 12 7-12h7L35.5 32 46 48h-7L32 36l-7 12h-7l10.5-16Z" fill="#f8f4e8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>XUCHENXU2004</title>
+  <linearGradient id="ink" x2="75%" y2="100%">
+    <stop stop-color="#324e70"/>
+    <stop offset="1" stop-color="#101933"/>
+  </linearGradient>
+  <rect width="64" height="64" rx="16" fill="url(#ink)"/>
+  <circle cx="44" cy="19" r="8" fill="#ffcf70"/>
+  <path fill="#60c9ff" d="M22 49 41 31q2.5-2.5 5 1l10 14q2 3-2 3Z"/>
+  <path fill="#fff" d="M8 46 23 19q2.5-4 5 0l17 30H10q-4 0-2-3Z"/>
+  <path fill="#b1eaff" d="M27 26 40 49H19l9-10-6 1Z"/>
+</svg>
