@@ -3,7 +3,7 @@ import Search from 'virtual:starlight/components/Search';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 import NovaMobileMenuToggle from 'starlight-theme-nova/components/MobileMenuToggle.astro';
 import ReadingSettings from './ReadingSettings.astro';
-import { sectionLinks, knowledgeTitle } from '../lib/navigation.mjs';
+import { sectionLinks, knowledgeTitle, portalLinks } from '../lib/navigation.mjs';
 import { normalized, nodeFor } from '../lib/catalog';
 const route = Astro.locals.starlightRoute;
 const id = normalized(route.id);
@@ -31,6 +31,7 @@ const { nova = true } = Astro.props;
   {!route.hasSidebar && <dialog class="kb-dialog kb-mobile-nav-dialog" data-kb-nav-dialog aria-labelledby="kb-nav-title">
     <div class="kb-dialog-heading"><h2 id="kb-nav-title">站点导航</h2><button type="button" data-kb-nav-close class="kb-icon-button" aria-label="关闭导航">×</button></div>
     <nav class="kb-mobile-links" aria-label="站点导航">{[...sectionLinks,{label:'全文搜索',link:'/search/'},{label:'我的阅读',link:'/reading/'}].map(({label,link}) => <a href={link} aria-current={active(link) ? 'page' : undefined}>{label}<span aria-hidden="true">›</span></a>)}</nav>
+    <nav class="kb-mobile-links" aria-label="其他个人站点">{portalLinks(import.meta.env, import.meta.env.DEV).map(({label,link}) => <a href={link}>{label}<span aria-hidden="true">↗</span></a>)}</nav>
   </dialog>}
   <ReadingSettings />
 </div>

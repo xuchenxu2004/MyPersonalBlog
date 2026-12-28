@@ -5,7 +5,7 @@ import { unified } from '@astrojs/markdown-remark';
 import { publicCatalog, readCatalog } from './catalog.mts';
 import { remarkKnowledgeLinks } from './scripts/remark-knowledge-links.mjs';
 import { resolveKnowledgeTheme } from './src/themes/index.mjs';
-import { knowledgeTitle, sectionLinks } from './src/lib/navigation.mjs';
+import { knowledgeTitle, portalLinks, sectionLinks } from './src/lib/navigation.mjs';
 
 // Drop the fallback automatically when the first article is published.
 const redirects = { ...legacyLinks };
@@ -18,11 +18,8 @@ function redirectEmptyTopics(nodes, fallback = '/categories/') {
 }
 redirectEmptyTopics(readCatalog());
 
-const portalLinks = [
-  { label: '个人主页', link: process.env.PUBLIC_HOME_URL },
-  { label: '博客', link: process.env.PUBLIC_BLOG_URL },
-  { label: '信息库', link: process.env.PUBLIC_INFO_URL },
-].filter(({ link }) => Boolean(link));
+const portals = portalLinks(process.env, process.env.NODE_ENV === 'development')
+  .map(({ label, link }) => ({ label, link }));
 function sidebarFor(node) {
   const item = { label: node.title, link: node.url };
   return node.children.length ? { label: node.title, collapsed: true, items: [{ label: '目录概览', link: node.url }, ...node.children.map(sidebarFor)] } : item;
@@ -31,7 +28,7 @@ export default defineConfig({
   output: 'static',
   redirects,
   outDir: process.env.KNOWLEDGE_OUTPUT_DIR || './dist',
-  site: process.env.PUBLIC_KNOWLEDGE_URL || undefined,
+  site: process.env.PUBLIC_KNOWLEDGE_URL || 'https://lib.xuchenxu2004.com',
   trailingSlash: 'ignore',
   markdown: { processor: unified({ remarkPlugins: [remarkKnowledgeLinks] }) },
   integrations: [starlight({
@@ -44,6 +41,6 @@ export default defineConfig({
     social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/xuchenxu2004' }],
     lastUpdated: false,
     ...resolveKnowledgeTheme(process.env.KNOWLEDGE_THEME || 'nova'),
-    sidebar: [{ label: '知识首页', link: '/' }, { label: '全部文档', link: '/posts/' }, { label: '知识分类', link: '/categories/' }, ...publicCatalog().map(sidebarFor), { label: '站点索引', items: [...sectionLinks.filter(item => ['/archives/', '/tags/', '/about/'].includes(item.link)), { label: '全文搜索', link: '/search/' }, { label: '我的阅读', link: '/reading/' }, { label: '维护指南', link: '/guide/' }] }, ...(portalLinks.length ? [{ label: '其他站点', items: portalLinks }] : [])],
+    sidebar: [{ label: '知识首页', link: '/' }, { label: '全部文档', link: '/posts/' }, { label: '知识分类', link: '/categories/' }, ...publicCatalog().map(sidebarFor), { label: '站点索引', items: [...sectionLinks.filter(item => ['/archives/', '/tags/', '/about/'].includes(item.link)), { label: '全文搜索', link: '/search/' }, { label: '我的阅读', link: '/reading/' }, { label: '维护指南', link: '/guide/' }] }, { label: '其他站点', items: portals }],
   })],
 });

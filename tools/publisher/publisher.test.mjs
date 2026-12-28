@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, unlinkSync, writeFileSync, mkdirSync, rmdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import vm from 'node:vm';
 import sharp from 'sharp';
 import matter from 'gray-matter';
 import {readCatalog} from '../../apps/knowledge/catalog.mts';
@@ -135,6 +136,36 @@ test('博客独立生成元数据，精选信息仅存摘要和链接', async ()
   assert.equal(parsed(info).content.trim(), '');
   assert.ok(info.warnings.length);
   await assert.rejects(() => prepare({...base,kind:'info',url:'file:///tmp/note'}), /HTTP/);
+});
+test('发布台的真实文章列表支持按信息库来源域名搜索，且不包含正文', () => {
+  const sandbox = {};
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  for (const name of ['vendor/markdown-it.min.js', 'live-preview.js']) {
+    vm.runInContext(readFileSync(new URL('public/' + name, import.meta.url), 'utf8'), sandbox);
+  }
+  const { entries } = listArticles();
+  const matches = sandbox.StudioCatalog.filter(entries, { site: 'info', query: 'ARXIV.ORG' });
+  const record = matches.find(item => item.path === 'apps/info/src/content/resources/arxiv.md');
+  assert.equal(record?.url, 'https://arxiv.org/');
+  assert.equal(record.body, undefined);
+});
+test('修订已有博客可保留原 SVG 图示，不能上传、新增、重复或越界引用', async () => {
+  const path = 'apps/blog/src/content/posts/minecraft-industrial-survival.md';
+  const note = getArticle(path);
+  const revision = { ...note, editPath: path, editDigest: note.digest };
+  const diagram = note.body.split('\n').find(line => line.includes('](/images/minecraft-nat.svg)'));
+  assert.ok(diagram);
+  const plan = await prepare({ ...revision, body: note.body + '\n\n补充说明。' });
+  assert.ok(parsed(plan).content.includes(diagram));
+  assert.equal(plan.assets.length, 0);
+  assert.equal(getArticle(path).digest, note.digest);
+  await assert.rejects(() => prepare({ ...revision, editDigest: 'stale' }), /已变化/);
+  await assert.rejects(() => prepare({ ...base, kind: 'blog', body: diagram }), /公开图片路径/);
+  for (const extra of [diagram, '![新图](/favicon.svg)', '![越界](/images/../favicon.svg)']) {
+    await assert.rejects(() => prepare({ ...revision, body: note.body + '\n\n' + extra }), /公开图片路径/);
+  }
+  await assert.rejects(() => prepare({ ...revision, images: [{ name: 'new.svg', base64: png }] }), /图片文件格式/);
 });
 test('公开图片需明确选择，仅复制已引用图片并转换本地路径', async () => {
   const plan = await prepare({...base, body:'![[photos/one.png|图示]]\n\n![另一张](<second image.png>)', images:[

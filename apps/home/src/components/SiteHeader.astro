@@ -10,13 +10,17 @@ const alternate = lang === 'zh-CN' ? 'en' : 'zh-CN';
 const alternateUrl = pagePath(alternate, page);
 const homeUrl = pagePath(lang);
 const homeAnchor = (id: string) => (page === 'home' ? '' : homeUrl) + '#' + id;
-const links = Object.entries(t.nav).map(([id, label]) => ({
-  id,
-  label,
-  href: id === 'about' ? pagePath(lang, 'about') :
-    id === 'space' ? site.knowledge || homeAnchor('space') :
-    id === 'blog' ? site.blog || homeAnchor('space') :
-    id === 'info' ? site.info || homeAnchor('space') : homeAnchor(id),
+const destinations: Record<keyof typeof t.nav, string> = {
+  about: pagePath(lang, 'about'),
+  blog: site.blog,
+  space: site.knowledge,
+  info: site.info,
+  mc: site.mc,
+  projects: homeAnchor('projects'),
+  life: homeAnchor('life'),
+};
+const links = (Object.keys(t.nav) as (keyof typeof t.nav)[]).map(id => ({
+  id, label: t.nav[id], href: destinations[id],
 }));
 ---
   <header class="site-header">

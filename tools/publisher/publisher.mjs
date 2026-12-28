@@ -272,7 +272,25 @@ function mapOutsideCode(body, transform) {
   }).join('\n');
 }
 
-async function preparePublicBody(body, files, kind, slug, topic, profile = 'standard') {
+const imageMarkup = /!\[\[([^\]\n]+)\]\]|!\[([^\]\n]*)\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+["'][^"']*["'])?\s*\)/g;
+
+// A revision may keep an authored diagram verbatim. Do not accept SVG uploads,
+// new references, or examples copied out of code blocks as existing assets.
+function savedDiagrams(previousBody) {
+  const diagrams = new Map();
+  if (!previousBody.includes('.svg')) return diagrams;
+  mapOutsideCode(previousBody, segment => {
+    for (const [markup, , , path] of segment.matchAll(imageMarkup)) {
+      if (path && /^\/(?:images|media)\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.svg$/.test(path)) {
+        diagrams.set(markup, (diagrams.get(markup) || 0) + 1);
+      }
+    }
+    return segment;
+  });
+  return diagrams;
+}
+
+async function preparePublicBody(body, files, kind, slug, topic, profile = 'standard', previousBody = '') {
   if (!Object.hasOwn(IMAGE_PROFILES, profile)) throw new Error('请选择有效的图片输出策略。');
   const selected = imageInputs(files);
   const assets = new Map();
@@ -281,6 +299,7 @@ async function preparePublicBody(body, files, kind, slug, topic, profile = 'stan
   const placeholderPrefix = '/media/_xu-preview-' + randomUUID() + '/';
   const encodes = new Map();
   const reusedPaths = new Set();
+  const diagrams = savedDiagrams(previousBody);
   const mediaFolder = kind === 'knowledge'
     ? 'media/' + topic.replace(/^topics\//, '') + '/' + slug
     : 'media/' + slug;
@@ -310,7 +329,13 @@ async function preparePublicBody(body, files, kind, slug, topic, profile = 'stan
     return image.placeholder;
   }
   let converted = mapOutsideCode(body, segment => {
-    let next = segment.replace(/!\[\[([^\]\n]+)\]\]|!\[([^\]\n]*)\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+["'][^"']*["'])?\s*\)/g, (_, wiki, alt, ref) => {
+    let next = segment.replace(imageMarkup, (markup, wiki, alt, ref) => {
+      const remaining = diagrams.get(markup);
+      if (remaining && existing('apps/' + kind + '/public' + ref)) {
+        diagrams.set(markup, remaining - 1);
+        reusedPaths.add(ref);
+        return markup;
+      }
       if (wiki) {
         const [name,caption]=wiki.split('|');
         const alternative=(caption && !/^\d+(?:x\d+)?$/.test(caption) ? caption : '图片').replace(/[\[\]]/g,'');
@@ -378,24 +403,17 @@ export async function prepare(input) {
   }
   const selectedTags = normalizeTags(input.tags ?? [], vocabulary);
   const body = text(input.body ?? '', '正文', 500_000, kind === 'knowledge' || kind === 'blog');
-  let relative, data, content, assets = [], warnings = [];
+  let relative, data, content, topic = '', assets = [], warnings = [];
   if (kind === 'knowledge') {
-    const topic = text(input.topic, '知识分类', 500);
+    topic = text(input.topic, '知识分类', 500);
     if (!currentCatalog.topics.some(t => t.path === topic)) throw new Error('请选择存在的知识库分类。');
     relative = 'apps/knowledge/' + topic + '/' + slug + '.md';
     const order = Number(input.order ?? 100);
     if (!Number.isSafeInteger(order) || order < 0 || order > 9999) throw new Error('排序值需为 0–9999 的整数。');
-    const prepared = await preparePublicBody(body, input.images ?? [], kind, slug, topic, input.imageProfile ?? 'standard');
-    ({ assets, warnings } = prepared);
-    content = publicMarkdown(prepared.body, title, kind);
     data = { title, description, order, tags: selectedTags, updated: selectedDate };
   } else if (kind === 'blog') {
     relative = 'apps/blog/src/content/posts/' + slug + '.md';
     const category = text(input.category, '博客分类', 80);
-    const prepared = await preparePublicBody(body, input.images ?? [], kind, slug, '', input.imageProfile ?? 'standard');
-    ({ assets, warnings } = prepared);
-    content = publicMarkdown(prepared.body, title, kind);
-    if (!content.trim()) throw new Error('博客正文不能只有标题。');
     data = { title, description, date: selectedDate, category, tags: selectedTags, draft: false };
   } else if (kind === 'info') {
     relative = 'apps/info/src/content/resources/' + slug + '.md';
@@ -423,7 +441,18 @@ export async function prepare(input) {
     }
     if (input.images?.length) throw new Error('私人收件箱目前仅保存 Markdown 和来源链接；附件请继续保留在 Obsidian 中。');
   }
+  const old = existing(relative);
+  if (input.editPath !== undefined || input.editDigest !== undefined) {
+    if (kind === 'private' || input.editPath !== relative || typeof input.editDigest !== 'string' || old?.digest !== input.editDigest)
+      throw new Error('载入的文章路径或版本已变化，请重新载入后再编辑。');
+  }
+  const previousNote = kind !== 'private' && old ? readNote(old.data.toString('utf8')) : null;
   if (kind === 'knowledge' || kind === 'blog') {
+    const prepared = await preparePublicBody(body, input.images ?? [], kind, slug, topic, input.imageProfile ?? 'standard',
+      input.editPath ? previousNote.content : '');
+    ({ assets, warnings } = prepared);
+    content = publicMarkdown(prepared.body, title, kind);
+    if (kind === 'blog' && !content.trim()) throw new Error('博客正文不能只有标题。');
     const source = url(input.url ?? '', false);
     if (source) {
       data.url = source;
@@ -434,14 +463,9 @@ export async function prepare(input) {
       }
     }
   }
-  const old = existing(relative);
-  if (input.editPath !== undefined || input.editDigest !== undefined) {
-    if (kind === 'private' || input.editPath !== relative || typeof input.editDigest !== 'string' || old?.digest !== input.editDigest)
-      throw new Error('载入的文章路径或版本已变化，请重新载入后再编辑。');
-  }
   let publication = null;
   if (kind !== 'private') {
-    const previousData = old ? readNote(old.data.toString('utf8')).data : {};
+    const previousData = previousNote?.data ?? {};
     const previousPublication = old ? publicationOf(kind,previousData) : null;
     publication = input.publication ?? previousPublication ?? 'draft';
     if (!publicationStatuses.includes(publication)) throw new Error('请选择有效的发布状态。');
@@ -523,8 +547,8 @@ export function listArticles() {
       try{
         const d=articleDescriptor(dir+'/'+file.name,topicSet);
         const details=articleDetails(d,existing(d.relative));
-        const {kind,relative,slug,topic,title,description,tags,dates,category,publication,digest}=details;
-        entries.push({kind,path:relative,slug,topic,category:kind==='knowledge'?topics.get(topic):category,title,description,tags,publication,date:dates.updated||dates.date||dates.added||dates.created||'',modifiedAt:lstatSync(safePath(relative)).mtime.toISOString(),digest});
+        const {kind,relative,slug,topic,title,description,url,tags,dates,category,publication,digest}=details;
+        entries.push({kind,path:relative,slug,topic,category:kind==='knowledge'?topics.get(topic):category,title,description,url,tags,publication,date:dates.updated||dates.date||dates.added||dates.created||'',modifiedAt:lstatSync(safePath(relative)).mtime.toISOString(),digest});
       }catch{skipped++;}
     }
   }

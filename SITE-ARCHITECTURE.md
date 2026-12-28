@@ -1,38 +1,41 @@
 # XUCHENXU2004 · 个人站点架构
 
-本仓库维护四个 Astro 应用，使用 `main` 分支，各自构建和部署。Minecraft Wiki 在[独立仓库](https://github.com/xuchenxu2004/Minecraft-Wiki)维护。
+[MyPersonalBlog](https://github.com/xuchenxu2004/MyPersonalBlog) 的默认分支和四个个人站的生产分支都是 `main`。四站各自生成静态文件，独立部署到 Cloudflare Pages。发布台只在本机运行。第五个导航入口 [Minecraft Wiki](https://mc.xuchenxu2004.com) 由[独立仓库](https://github.com/xuchenxu2004/Minecraft-Wiki)维护，本仓库的推送不会更新 Wiki。
 
-| 站点 | 技术 | 位置 | 开发端口 | 预览端口 | 构建产物 |
-| --- | --- | --- | --- | --- | --- |
-| 主页 | Astro + Vue | apps/home | 5173 | 4173 | apps/home/dist |
-| 博客 | Astro | apps/blog | 5175 | 4175 | apps/blog/dist |
-| 知识库 | Astro + Starlight | apps/knowledge | 5174 | 4174 | apps/knowledge/dist（独立构建）；.vitepress/dist（现有部署兼容） |
-| 信息库 | Astro | apps/info | 5176 | 4176 | apps/info/dist |
+## 应用和内容来源
 
-**2026-12-28 旧站迁移**　原 `docs/` 的 13 篇正文按主题放入知识库，5 份栏目导读合并到 `apps/knowledge/archive/index.md`。知识库的 `/archives/` 按时间排列，`/archive/` 按旧栏目排列。博客的 `/nav/` 读取 `apps/blog/src/data/quick-links.ts`。个人主页通过 `public/_redirects` 兼容旧链接。下文有关原 VitePress 站点、MC 工作区及其云端部署的配置仅为历史记录。
+| 应用 | 技术 | 开发 / 预览端口 | 数据来源 |
+| --- | --- | --- | --- |
+| [主页](apps/home/README.md) | Astro + Vue，默认 Pure | 5173 / 4173 | 个人资料、博客公开文章 |
+| [博客](apps/blog/README.md) | Astro，Mizuki 主题 | 5175 / 4175 | `apps/blog/src/content/posts/` |
+| [知识库](apps/knowledge/README.md) | Astro + Starlight | 5174 / 4174 | `apps/knowledge/topics/` 与旧站索引 |
+| [信息库](apps/info/README.md) | Astro | 5176 / 4176 | `apps/info/src/content/resources/` |
 
-## 内容流
+主页在构建时直接读取博客的公开文章，生成最近文章、Pagefind 搜索和 RSS。修改博客正文后要同时验证主页。知识库从主题目录生成导航与公开文档集合，修改源 Markdown 即可。信息库保留个人摘要和来源链接。
 
-1. 私人信息收件箱 `private-inbox/`：使用 `templates/inbox-entry.md` 手动新建记录，本机暂存，位于所有站点源码之外，且被 Git 忽略。请独立备份。
-2. 信息库 `apps/info/src/content/resources/`：公开精选，必须明确设置 published:true；保留来源链接和个人摘要。
-3. 知识库 `apps/knowledge/topics/`：按主题整理可长期维护的 Markdown，侧栏自动根据文件生成。
-4. 博客 `apps/blog/src/content/posts/`：按发布日期组织独立文章，明确 draft:false 才发布。
+## 本机写作和审核
 
-Git 中的源码本身不适合存放私人信息，即使 draft:true 或 published:false。原实验文章保留在 `content-staging/`，旧站本机备份位于 `private-inbox/`。不要将 private-inbox 或 content-staging 强制提交。
+1. 在根目录执行 `pnpm install --frozen-lockfile` 和 `pnpm content:install`，再用 `pnpm content:studio` 打开 [本地发布台](http://127.0.0.1:4180/)。
+2. 手动导入 Obsidian Markdown，默认保存到私人收件箱。选择公开去向、分类与发布状态后，检查正文、附件和写入路径。
+3. 保存后先验证目标站点，再提交公开文件。发布台不推送 Git。文章状态由 `publication` 管理，兼容博客的 `draft` 和信息库的 `published` 字段。
+4. `private-inbox/` 与 `content-staging/` 在 Git 忽略范围内，另行备份。公开仓库中的草稿源码仍可能被读取，请勿在站点目录存放私人资料。
 
-## 运行
+详见[发布台](tools/publisher/README.md)、[Obsidian 工作流](OBSIDIAN-WORKFLOW.md)、[分类](CONTENT-TAXONOMY.md)、[元数据](CONTENT-METADATA.md)、[图片与附件](MEDIA-WORKFLOW.md)及[文章版本管理](ARTICLE-LIFECYCLE.md)。
 
-四个应用均有独立 package.json 与锁文件。在 apps/home、apps/blog、apps/knowledge、apps/info 中分别运行 pnpm install --frozen-lockfile（知识库也可从根目录执行 pnpm knowledge:install）。根目录依赖供内容发布台和旧版主页原型使用。各站点 README 提供说明。
+## 开发和验证
 
-根目录可使用 `pnpm home:dev`、`pnpm knowledge:dev`、`pnpm blog:dev`、`pnpm info:dev`。
-交叉链接统一使用构建时的环境变量（按实际部署网址配置）：
+使用 Node.js 24.13.0 和 pnpm 10.11.0。每个应用有独立的依赖和锁文件。以信息库为例，在仓库根目录运行以下命令。其余应用可替换为 `home`、`blog` 或 `knowledge`。
 
-- PUBLIC_HOME_URL
-- PUBLIC_BLOG_URL
-- PUBLIC_KNOWLEDGE_URL
-- PUBLIC_INFO_URL
+```sh
+pnpm --dir apps/info install --frozen-lockfile
+pnpm --dir apps/info check
+pnpm --dir apps/info build
+pnpm --dir apps/info test
+```
 
-未配置的对外链接不猜测正式域名。四个本地预览的环境变量示例：
+博客另运行 `pnpm --dir apps/blog test:themes`。根目录的 `pnpm content:test` 同时检查旧站迁移、发布台及预览流程。开发时运行 `pnpm home:dev`、`pnpm blog:dev`、`pnpm knowledge:dev` 或 `pnpm info:dev`。
+
+生产构建默认使用下表正式域名。开发模式的跨站入口默认使用本机开发端口，Wiki 默认使用正式域名，可用 `PUBLIC_MC_URL` 覆盖。静态预览的链接在构建时写入。在单独的终端中设置以下变量，即可让四份预览互相跳转。
 
 ```sh
 export PUBLIC_HOME_URL=http://127.0.0.1:4173
@@ -45,11 +48,13 @@ pnpm blog:build
 pnpm info:build
 ```
 
-分别在四个终端执行对应的 `:preview` 命令。生产部署必须改成正式网站地址，不能保留 127.0.0.1。
+分别启动对应的 `:preview` 命令。知识库直接在应用内构建和预览会使用 `dist/`。根命令和发布台使用 `apps/knowledge/.vitepress/dist/`，兼容现有 Pages 输出配置。两种方式都使用 Astro。
+
+### 旧主页原型
+
+`apps/home-vite-prototype/` 保留历史 Vite 原型，独立安装和构建，不参与四站部署。需要查看时运行 `pnpm --dir apps/home-vite-prototype install --frozen-lockfile`，再运行 `pnpm home:legacy:dev`。它与正式主页共用 5173 端口。正式主页自带的摄影风格可通过 `PUBLIC_HOME_THEME=legacy` 切换，无需安装原型。
 
 ## 生产部署
-
-四个站点使用 Cloudflare Pages 的独立项目，共用 GitHub 仓库 `xuchenxu2004/MyPersonalBlog`。2026-12-28 通过 [PR #1](https://github.com/xuchenxu2004/MyPersonalBlog/pull/1) 将四站的 15 个提交合入 `main`。GitHub 默认分支、自动检查和四站生产分支统一使用 `main`。四个项目均已开启自动部署。
 
 | 站点 | 项目名 | 正式域名 | Pages 地址 | 构建根目录 | 构建命令 | 输出目录（相对根目录） |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -58,104 +63,7 @@ pnpm info:build
 | 知识库 | xu-knowledge | lib.xuchenxu2004.com | xu-knowledge.pages.dev | 仓库根目录 | pnpm knowledge:build | apps/knowledge/.vitepress/dist |
 | 信息库 | xu-info | info.xuchenxu2004.com | xu-info.pages.dev | apps/info | pnpm build | dist |
 
-知识库迁移目标为 Astro + Starlight，沿用根命令 `pnpm knowledge:build` 和兼容输出目录，以免修改现有 Cloudflare 生产构建配置。源 Markdown 仍在 `apps/knowledge/topics/`，构建时生成仅含公开文档的 Starlight 内容集合。迁移分支须通过 Cloudflare 预览验证后再切换生产。
-
-四个项目均固定已经验证的构建版本 `NODE_VERSION=24.13.0` 和 `PNPM_VERSION=10.11.0`。已用 `pages.dev` 地址验证构建和交叉链接，随后四个项目的生产环境均使用以下正式地址并重新部署成功：
-
-```ini
-PUBLIC_HOME_URL=https://xuchenxu2004.com
-PUBLIC_BLOG_URL=https://blog.xuchenxu2004.com
-PUBLIC_KNOWLEDGE_URL=https://lib.xuchenxu2004.com
-PUBLIC_INFO_URL=https://info.xuchenxu2004.com
-```
-
-### DNS 和域名（2026-12-22 实际配置）
-
-| DNS 名称 | 类型 | 目标 | 代理 | TTL |
-| --- | --- | --- | --- | --- |
-| @ | CNAME | xu-home.pages.dev | 已代理 | 自动 |
-| www | CNAME | xu-home.pages.dev | 已代理 | 自动 |
-| blog | CNAME | xu-blog-38d.pages.dev | 已代理 | 自动 |
-| lib | CNAME | xu-knowledge.pages.dev | 已代理 | 自动 |
-| info | CNAME | xu-info.pages.dev | 已代理 | 自动 |
-
-四个正式站点已通过 HTTPS 访问及跨站导航验证。`www` 原先关联于旧 `mypersonalblog` 项目，现已解除该域名关联并重新绑定 `xu-home`；DNS 已核对，控制台显示活动且 SSL 已启用，但后续浏览器验收已确认 `www` 显示新版主页。`www` 目前是主页别名而非强制重定向，避免历史根域到 `www` 的永久跳转缓存造成循环。
-
-以下为 2026-12-22 切换前的历史 DNS 记录。分支整合无需调整域名和 DNS。
-
-| DNS 名称 | 类型 | 原目标 | 原代理 | 原 TTL |
-| --- | --- | --- | --- | --- |
-| @ | CNAME | www.xuchenxu2004.com | 仅 DNS | 自动 |
-| www | CNAME | xuchenxu2004.github.io | 仅 DNS | 自动 |
-
-如需回退某一站点，可先恢复对应 Pages 项目中上一次成功的生产部署，再在 `main` 上修复或撤销问题提交。
-
-Cloudflare 参考：[Monorepos](https://developers.cloudflare.com/pages/configuration/monorepos/)、[Build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/)、[Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)。
-
-## 本地内容发布台
-
-首次使用运行 `pnpm content:install`，然后 `pnpm content:studio` 启动本机工作台（http://127.0.0.1:4180/）。可从 Obsidian 手动选择 Markdown、调整元信息、选择明确的内容去向、审核将保存的文件，再写入各站点或私人收件箱。不会扫描 Obsidian 库，也不会自动推送 GitHub。各站构建可在写入后独立验证。详见 [发布台使用说明](tools/publisher/README.md)。
-
-Obsidian 日常写作与信息管理参见 [工作流手册](OBSIDIAN-WORKFLOW.md)；可复制的模板位于 `templates/obsidian/`。收件箱支持状态、检索、载入整理、重复 URL 提醒和写入公开副本后独立标为已整理。
-
-基础内容分类、命名规范和增改方法见 [内容分类与命名规范](CONTENT-TAXONOMY.md)。知识库由真实主题目录生成导航；博客与信息库分别读取各自 `src/categories.json` 作为固定分类候选，同时保留已使用的自定义分类。
-
-公开博客与知识库图片由本地发布台生成 WebP 副本，放在各自的 `public/media/` 目录；原件与未公开附件仍由私人存储管理。维护方式参见 [图片与附件工作流](MEDIA-WORKFLOW.md)。
-
-统一文章状态通过 `publication` 管理，保持兼容的博客 `draft`、信息库 `published` 字段；知识库实际排除草稿/归档路由。发布台支持重新编辑、历史快照及审核恢复，参见 [文章生命周期与版本管理](ARTICLE-LIFECYCLE.md)。
-
-## 历史记录 · 2026-12-25 MC 专题站及 GitHub 分支更新
-
-以下记录保留当日配置。当前四站部署以本文的「生产部署」一节为准。原 `mypersonalblog` Pages 项目现作为 Minecraft 专题站，正式域名 `https://mc.xuchenxu2004.com` 已验证活动且 HTTPS 首页、攻略及旧站归档可访问。生产分支为 `minecraft-blog`，首次生产提交 `29e9f16`。四个 Astro 站点仍使用 `site-foundation`。
-
-| 项目 | 配置 |
-| --- | --- |
-| Pages 地址 | `mypersonalblog-3kn.pages.dev` |
-| DNS | `mc` CNAME → `mypersonalblog-3kn.pages.dev`，TTL 自动 |
-| 构建 | 仓库根目录执行 `pnpm run docs:build` |
-| 输出 | `docs/.vitepress/dist` |
-| MC 工作区 | `~/MyMinecraftBlog`（Git worktree） |
-| 攻略与归档 | `docs/mc/`；旧文章 `/archive/`，保留原始链接及附件 |
-
-| GitHub 分支 | 用途 |
-| --- | --- |
-| `site-foundation` | GitHub 默认分支、个人站点四个 Astro 应用生产分支与本地工作台 |
-| `minecraft-blog` | MC 专题站生产分支 |
-| `main` | 旧站历史快照；不再是默认分支或 Cloudflare 生产分支 |
-| `archive/homepage-20261222` | 原 `homepage` 分支重命名归档，保留独立提交 |
-
-知识库迁移分支 `knowledge-starlight-20261222` 的提交 `a378fb4` 已包含于 `site-foundation`，远程冗余分支已清理。原 `main` 未修改。MC 最初使用 Node 20、pnpm 8；后续已升级至下节记录的统一工具链。
-
-### 2026-12-25 默认分支切换
-
-GitHub 仓库默认分支已由 `main` 切换到 `site-foundation`，保留全部四个远程分支。新克隆和默认 Pull Request 目标使用 `site-foundation`；MC 相关变更须明确以 `minecraft-blog` 为目标。Cloudflare Pages 的生产分支、域名及构建目录不因默认分支切换而调整。历史分支不合并、不删除、不作为日常开发目标。原 `.github/workflows/deploy.yml` 的 GitHub Pages 旧版工作流保留在历史 `main` 分支；两个生产分支改用各自的 `ci.yml`，与 Cloudflare 生产部署相互独立。
-
-2026-12-28 后，已有克隆可先检查 `git status -sb`，妥善保存未提交的修改，再执行 `git fetch origin`、`git remote set-head origin -a`、`git switch main` 和 `git merge --ff-only origin/main`。
-
-### 2026-12-25 构建维护补充
-
-MC 的 Cloudflare 预览与生产环境配置均已升级为 `NODE_VERSION=24.13.0`、`PNPM_VERSION=10.11.0`。pnpm 锁文件 `lockfileVersion: 9.0` 已通过冻结安装检查；原主分支的独立预览构建在新工具链下成功。正式分支 `0c4f5c0` 已使用新配置完成生产部署及正式站点验收。
-
-MC 栏目页统一将 Markdown 标题放在组件脚本之前，避免主题自动重复生成标题。本地构建已检查归档及五个栏目各只有一个 H1。
-
-### 个人主页 Astro Theme Pure（2026-12-25）
-
-个人主页默认使用 `apps/home/src/themes/pure/`，保留旧摄影风格作为 `PUBLIC_HOME_THEME=legacy` 配置选项。新的公共外壳统一使用 XUCHENXU2004 品牌，包含中英双语、吸顶导航、跟随系统/深色/浅色切换与原版 Satoshi 字体。主页和关于页仍然独立于博客、知识库、信息库，不改动已有域名和路由。
-
-- 首页最近文章、Pagefind 全文索引以及 RSS 共用博客公开文章筛选条件，在构建时从同仓库读取；草稿和归档内容不进入输出。搜索  `/search/`、`/en/search/` 的结果链接直接指向博客独立域名。
-- RSS 订阅源 `/rss.xml`，浏览器可通过 `/rss/` 查看兼容预览。字体由官方 Fontshare 接口在构建时下载并自托管，下载失败时通过官方样式表回退。
-- Cloudflare Pages 项目仍为 `xu-home`，使用 `main`、根目录 `apps/home`、`pnpm build` 与 `dist` 输出目录。博客内容更新后需重新构建主页以同步搜索和订阅。
-- 源码对照与交互验收依据见 [Pure 主题审核记录](apps/home/PURE-AUDIT.md)。独立站点内容、工作台未审改动与 MC 专题分支保持原样。
-
-## 长期维护规范
-
-- `main` 的推送和面向该分支的拉取请求均触发 GitHub Actions `ci.yml`，验证四站和本地发布台。Cloudflare Pages 负责生产部署。
-- 旧 MC 分支仅供历史查阅。新的 Minecraft 内容在独立 Wiki 提交。保留 `apps/home-vite-prototype/` 供本地兼容性检查。
-- 站点使用 pnpm 与独立锁文件。根目录已移除旧站专用依赖及 `docs:*` 命令。知识库构建仍保留 Cloudflare 配置所需的 `.vitepress/dist` 输出目录。
-- Cloudflare 四个个人站项目已启用精确构建监视路径与自定义预览分支。生产自动部署保持启用，配置如下。
-- 私人收件箱、内容暂存区、生成缓存不提交。大改动先创建短期功能分支，通过测试、预览、审查后合并。日常内容按站点分别提交。
-
-### 构建范围（Cloudflare Pages 已配置）
+根域与 `www` 都指向主页。GitHub Actions 在推送到 `main` 和目标为 `main` 的拉取请求中运行[自动检查](.github/workflows/ci.yml)。Pages 独立监听下表中的路径，推送后需要分别核对检查结果、Pages 生产提交和实际域名。
 
 | 项目 | 包含路径 | 预览分支 |
 | --- | --- | --- |
@@ -164,4 +72,13 @@ MC 栏目页统一将 Markdown 标题放在组件脚本之前，避免主题自�
 | xu-knowledge | `apps/knowledge/*`、`package.json`、`pnpm-lock.yaml` | 同上 |
 | xu-info | `apps/info/*` | 同上 |
 
-主页同时依赖博客文章内容，用于搜索、RSS 与近期文章；改变博客内容会触发主页构建。站点配置、主题与内容须位于对应监视目录。仅修改文档或 CI 时，通常无需触发生产构建。功能分支建议使用 `feature/…`（个人站点）或 `mc/…`（MC）。
+如某站异常，在对应 Pages 项目中恢复上一份成功部署，再在 `main` 上修复或撤销问题提交。涉及博客正文时同时核对主页的搜索和 RSS。常规发布无需修改 DNS。
+
+## 旧站兼容与历史分支
+
+2026 年 12 月 28 日，四站经 [PR #1](https://github.com/xuchenxu2004/MyPersonalBlog/pull/1) 整合到 `main`。`site-foundation`、`minecraft-blog` 和 `archive/*` 用于历史查阅。旧克隆若仍显示 `origin/HEAD -> origin/site-foundation`，可用 `git remote set-head origin main` 刷新本机别名。[历史配置快照](https://github.com/xuchenxu2004/MyPersonalBlog/blob/ac205037a2a971c60db6f6626655306e3ac20436/SITE-ARCHITECTURE.md)保留了迁移前的 DNS、旧分支和原型记录。
+
+- 13 篇旧站正文已迁至知识库。[/archive/](https://lib.xuchenxu2004.com/archive/) 按原有 5 个栏目浏览，[/archives/](https://lib.xuchenxu2004.com/archives/) 按时间浏览。
+- [博客快捷导航](https://blog.xuchenxu2004.com/nav/) 由 [quick-links.ts](apps/blog/src/data/quick-links.ts) 维护。主页的 [_redirects](apps/home/public/_redirects) 承接旧路径。
+- 改动路径时同步维护[旧站索引](apps/knowledge/archive/index.md)和跳转，通过 `pnpm check:legacy` 核对 48 条跳转、栏目锚点、笔记、插图及导航链接。
+- 本机迁移备份中的空标题草稿保存在 `private-inbox/legacy-20261228/drafts/`，补全后可用发布台手动导入。

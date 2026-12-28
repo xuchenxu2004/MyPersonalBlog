@@ -1,9 +1,6 @@
 ---
-const portals = [
-  { label: '个人主页', text: '个人介绍与项目入口', href: import.meta.env.PUBLIC_HOME_URL },
-  { label: '技术博客', text: '技术实践、观点与项目记录', href: import.meta.env.PUBLIC_BLOG_URL },
-  { label: '信息库', text: '已整理的外部资源与参考信息', href: import.meta.env.PUBLIC_INFO_URL },
-].filter(item => Boolean(item.href));
+import { portalLinks } from '../lib/navigation.mjs';
+const portals = portalLinks(import.meta.env, import.meta.env.DEV);
 ---
 <div class="kb-wide-page kb-about not-content">
   <section>
@@ -22,5 +19,5 @@ const portals = [
   </section>
   <section><h2>如何使用</h2><ul class="kb-about-list"><li>从<a href="/categories/">分类目录</a>探索某个主题，或使用<a href="/posts/">全部文档</a>组合筛选。</li><li>通过<a href="/search/">全文搜索</a>定位正文，再点击对应章节。</li><li>使用顶部阅读设置调整字体、字号和侧栏；文章支持收藏、打印及继续阅读。</li></ul></section>
   <section><h2>本机数据与公开范围</h2><p>阅读偏好、收藏和最近阅读记录仅存储在当前浏览器。此功能不需要用户账号，也不会自动同步至 Obsidian 或其他设备。公开范围由文章发布状态决定。</p></section>
-  {portals.length > 0 && <section><h2>其他个人站点</h2><div class="kb-subtopic-grid">{portals.map(item => <a class="kb-subtopic-card" href={item.href}><strong>{item.label} <span aria-hidden="true">↗</span></strong><p>{item.text}</p></a>)}</div></section>}
+  <section><h2>其他个人站点</h2><div class="kb-subtopic-grid">{portals.map(item => <a class="kb-subtopic-card" href={item.link}><strong>{item.label} <span aria-hidden="true">↗</span></strong><p>{item.text}</p></a>)}</div></section>
 </div>

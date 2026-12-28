@@ -7,11 +7,14 @@
 在项目根目录执行：
 
 ```sh
+pnpm install --frozen-lockfile
 pnpm content:install  # 首次安装本地图片处理依赖
 pnpm content:studio
 ```
 
-浏览器打开 http://127.0.0.1:4180/ 。保持终端运行；按 Ctrl+C 停止。仅监听本机，不应作为公开网站部署。
+浏览器打开 [本地发布台](http://127.0.0.1:4180/)。保持终端运行，按 Ctrl+C 停止。仅监听本机，不应作为公开网站部署。
+
+验证本地构建前，先安装对应站点的依赖。例如运行 `pnpm --dir apps/knowledge install --frozen-lockfile`。发布台复用已安装的依赖。
 
 ## Xu. Studio P0 工作区
 
@@ -41,7 +44,9 @@ P0 沿用现有审核 Markdown 与保存机制，尚不包含实时站点主题�
 4. 如果需要发布本地图片，手动选择正文引用的文件。生成审核预览后，选择普通文章图、截图与图表或摄影照片策略，查看目标路径、完整 Markdown、处理后图片及大小、尺寸和提示。
 5. 公共站点新增默认草稿，确认发布状态、文件及公开范围，再点击保存。如目标文件已存在，需要额外确认，旧版会备份到私人目录。
 6. 对公开内容，可点击「验证本地构建」检查对应站点；打开站点预览前，需先在其他终端运行对应的 `pnpm knowledge:preview`、`pnpm blog:preview` 或 `pnpm info:preview`。知识库重新构建后若仍显示旧版，请重启预览进程。
-7. GitHub 提交与 Cloudflare 部署是独立步骤，不会自动发生。
+7. 保存只修改本机文件。推送至 `main` 后，Cloudflare Pages 自动构建受影响的站点。
+
+导入过程中继续编辑会保留新输入，需重新选择文件。内容管理支持按来源域名搜索。修订已保存的文章可保留原有 SVG 插图的完整标记，新增插图仍需选择受支持的位图文件。
 
 知识分类直接读取 `apps/knowledge/topics/` 的目录。博客和信息类别的预设分别读取 `apps/blog/src/categories.json` 和 `apps/info/src/categories.json`，并包含已公开使用的类别；分类输入框也允许填写新名称。编辑分类配置后刷新发布台，网站重新构建后同步。参见 [基础分类规范与新增方法](../../CONTENT-TAXONOMY.md)。
 

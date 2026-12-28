@@ -61,8 +61,10 @@ async function build(kind, request = { action: 'rebuild' }) {
   building = true;
   try {
     const run = (theme, output) => new Promise((resolve, reject) => {
-      const args = theme ? blogBuildArgs(output) : [kind + ':build'];
+      const args = theme ? blogBuildArgs(output) : ['--dir', 'apps/' + kind, 'build'];
       const env = { ...process.env, ...deployment };
+      // Local checks use installed dependencies. Only Pages needs the root install step.
+      if (kind === 'knowledge') env.KNOWLEDGE_OUTPUT_DIR = '.vitepress/dist';
       const child = spawn('pnpm', args, { cwd: ROOT, env, shell: false });
       let log = '', timedOut = false;
       const add = chunk => { log = (log + String(chunk)).slice(-5000); };

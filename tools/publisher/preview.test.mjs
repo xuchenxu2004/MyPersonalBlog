@@ -98,3 +98,43 @@ test('全局搜索可按多个关键词、分类、标签及站点筛选且保�
   assert.equal(sort(entries,'oldest')[0].slug,'markdown');
   assert.equal(entries[0].slug,'markdown');
 });
+
+test('导入完成前继续编辑保留新内容，取消后可以重新选择文件', async () => {
+  const controls = new Map();
+  function control(id) {
+    if (!controls.has(id)) controls.set(id, {
+      value: '', options: [], addEventListener() {}, replaceChildren() {}, append() {}, setAttribute() {},
+    });
+    return controls.get(id);
+  }
+  const radio = {value:'private'};
+  const document = {
+    documentElement:{dataset:{}}, getElementById:control, addEventListener() {},
+    querySelector: selector => selector.includes('input') ? radio : control(selector),
+    querySelectorAll: () => [],
+  };
+  const context = vm.createContext({
+    document, location:{hash:'#editor'}, window:{addEventListener() {}, scrollTo() {}},
+    setTimeout() {}, clearTimeout() {},
+    fetch: async url => {
+      if (url === '/api/catalog') return new Promise(() => {});
+      assert.equal(url, '/api/import');
+      return {ok:true, json:async () => ({body:'文件正文',ignoredFields:[]})};
+    },
+  });
+  vm.runInContext(readFileSync(new URL('public/app.js', import.meta.url),'utf8'),context);
+  const file = {name:'test.md', size:12, text:async () => '文件正文'};
+  const pending = context.importNote(file);
+  assert.equal(control('import').disabled,true);
+  control('body').value='刚输入的文字';
+  context.invalidate();
+  await pending;
+  assert.equal(control('body').value,'刚输入的文字');
+  assert.match(control('edit-error').textContent,/已保留当前内容/);
+  assert.equal(control('import').disabled,false);
+  assert.equal(control('preview-button').disabled,false);
+  control('body').value='';
+  await context.importNote(file);
+  assert.equal(control('body').value,'文件正文');
+  assert.equal(control('edit-error').textContent,'');
+});

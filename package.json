@@ -1,11 +1,5 @@
 {
   "packageManager": "pnpm@10.11.0",
-  "devDependencies": {
-    "@types/node": "^25.1.0",
-    "vue": "^3.5.27",
-    "@vitejs/plugin-vue": "5.2.4",
-    "vite": "5.4.21"
-  },
   "type": "module",
   "scripts": {
     "home:dev": "pnpm --dir apps/home dev",
@@ -14,7 +8,7 @@
     "knowledge:dev": "pnpm --dir apps/knowledge dev",
     "knowledge:build": "pnpm --dir apps/knowledge install --frozen-lockfile && KNOWLEDGE_OUTPUT_DIR=.vitepress/dist pnpm --dir apps/knowledge build",
     "knowledge:preview": "KNOWLEDGE_OUTPUT_DIR=.vitepress/dist pnpm --dir apps/knowledge preview",
-    "home:legacy:dev": "vite apps/home-vite-prototype",
+    "home:legacy:dev": "pnpm --dir apps/home-vite-prototype dev",
     "blog:dev": "pnpm --dir apps/blog dev",
     "blog:build": "pnpm --dir apps/blog build",
     "blog:preview": "pnpm --dir apps/blog preview",
@@ -24,7 +18,8 @@
     "info:preview": "pnpm --dir apps/info preview",
     "content:install": "pnpm --dir tools/publisher install --frozen-lockfile",
     "content:studio": "node tools/publisher/server.mjs",
-    "content:test": "node --test tools/publisher/publisher.test.mjs tools/publisher/themes.test.mjs tools/publisher/preview.test.mjs",
+    "check:legacy": "node tools/check-legacy.mjs",
+    "content:test": "pnpm check:legacy && node --test tools/publisher/publisher.test.mjs tools/publisher/themes.test.mjs tools/publisher/preview.test.mjs",
     "knowledge:install": "pnpm --dir apps/knowledge install --frozen-lockfile"
   },
   "dependencies": {

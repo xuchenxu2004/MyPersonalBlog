@@ -7,9 +7,14 @@ const cssUrl = 'https://api.fontshare.com/v2/css?f[]=satoshi@400,500&display=swa
 const directory = new URL('../public/fonts/', import.meta.url);
 const fonts = [[400, 'satoshi-regular.woff2'], [500, 'satoshi-medium.woff2']];
 const valid = bytes => bytes.length > 1000 && bytes.subarray(0,4).toString('ascii') === 'wOF2';
-const existing = async name => {
-  try { return valid(await readFile(new URL(name, directory))); } catch { return false; }
-};
+export async function localFontsReady(base = directory) {
+  for (const [, name] of fonts) {
+    try {
+      if (!valid(await readFile(new URL(name, base)))) return false;
+    } catch { return false; }
+  }
+  return true;
+}
 export function fontSource(css, weight) {
   for (const match of css.matchAll(/@font-face\s*\{([^}]+)\}/gi)) {
     const face = match[1];
@@ -27,7 +32,7 @@ async function download(url) {
   return response;
 }
 export async function prepareFonts() {
-  if ((await Promise.all(fonts.map(([,name]) => existing(name)))).every(Boolean)) return;
+  if (await localFontsReady()) return;
   try {
     const css = await (await download(cssUrl)).text();
     const assets = await Promise.all(fonts.map(async ([weight, name]) => {

@@ -244,7 +244,7 @@ function fileBase64(file) {
   });
 }
 function updateSave() {
-  $('save').disabled=writing||!plan||!$('reviewed').checked||(plan.exists&&!$('replace').checked);
+  $('save').disabled=writing||importing||!plan||!$('reviewed').checked||(plan.exists&&!$('replace').checked);
 }
 function currentPayload(images) {
   return {
@@ -269,6 +269,12 @@ function updateHint() {
 }
 function formHasContent() {
   return ['title','description','slug','url','tags','body'].some(name=>$(name).value.trim()) || selectedImages.length>0;
+}
+function setImporting(active) {
+  importing=active;
+  $('import').disabled=active;
+  $('preview-button').disabled=active;
+  updateSave();
 }
 function mayReplace() {
   return !writing && !importing && (!formHasContent() || revision===cleanRevision || window.confirm('当前编辑区的未保存内容将被替换，是否继续？'));
@@ -296,14 +302,15 @@ function populateNote(note,name,entry=null) {
 }
 async function importNote(file) {
   if(!mayReplace()){$('import').value='';return;}
-  importing=true;
-  $('preview-button').disabled=true;
+  const snapshot=revision;
+  setImporting(true);
   try {
     if (file.size>500_000) throw new Error('请选择小于 500 KB 的 Markdown 文档。');
     const imported=await api('import',{name:file.name,markdown:await file.text()});
+    if(snapshot!==revision)throw new Error('导入期间编辑区已变化，已保留当前内容。请重新选择文件。');
     populateNote(imported,file.name);
   } catch(e) { error('edit-error',e.message); }
-  finally { importing=false;$('preview-button').disabled=false;$('import').value=''; }
+  finally { setImporting(false);$('import').value=''; }
 }
 function clearEditor() {
   $('article-metadata').open=false;
@@ -332,13 +339,13 @@ function populateArticle(note){
 async function loadArticle(entry,onError){
   if(!mayReplace())return false;
   const snapshot=revision;
-  importing=true;$('preview-button').disabled=true;error('article-error','');
+  setImporting(true);error('article-error','');
   try{
     const note=await api('articles/read',{path:entry.path});
     if(snapshot!==revision)throw new Error('编辑区已变化，请重新载入。');
     populateArticle(note);navigate('editor');$('title').focus();$('title').scrollIntoView({block:'center'});return true;
   }catch(e){if(onError)onError(e.message);else error(currentView==='home'?'dashboard-error':'article-error',e.message);return false;}
-  finally{importing=false;$('preview-button').disabled=false;}
+  finally{setImporting(false);}
 }
 function renderArticles(){
   const site=$('article-site').value,filter=$('article-filter').value;
@@ -411,7 +418,7 @@ async function showHistory(entry){
 async function previewRestore(entry,version){
   if(!mayReplace())return;
   const snapshot=revision;
-  importing=true;$('preview-button').disabled=true;error('history-error','');
+  setImporting(true);error('history-error','');
   try{
     const note=await api('articles/read',{path:entry.path});
     if(note.digest!==entry.digest)throw new Error('文章已更新，请刷新文章列表再恢复。');
@@ -419,7 +426,7 @@ async function previewRestore(entry,version){
     if(snapshot!==revision)throw new Error('编辑区已变化，请重新选择历史版本。');
     populateArticle(note);navigate('editor');renderReview(result);$('review-heading').scrollIntoView({block:'center'});
   }catch(e){error('history-error',e.message);}
-  finally{importing=false;$('preview-button').disabled=false;}
+  finally{setImporting(false);}
 }
 $('refresh-articles').addEventListener('click',refreshArticles);
 $('article-search').addEventListener('input',renderArticles);
@@ -471,14 +478,14 @@ async function refreshInbox() {
 async function loadInboxEntry(slug,onError) {
   if(!mayReplace())return false;
   const snapshot=revision;
-  importing=true;$('preview-button').disabled=true;
+  setImporting(true);
   try{
     const note=await api('inbox/read',{slug});
     if(snapshot!==revision)throw new Error('编辑区已变化，请重新载入。');
     populateNote(note,note.title,{slug:note.slug,digest:note.digest,title:note.title,status:note.status});
     navigate('editor');$('title').focus();$('title').scrollIntoView({block:'center'});return true;
   }catch(e){if(onError)onError(e.message);else error('inbox-error',e.message);return false;}
-  finally{importing=false;$('preview-button').disabled=false;}
+  finally{setImporting(false);}
 }
 function renderMedia(){
   if(!mediaAudit)return;
@@ -605,11 +612,11 @@ form.addEventListener('submit',async event=>{
     renderReview(result);
     if(window.matchMedia('(max-width: 900px)').matches)$('review-heading').scrollIntoView({block:'start'});
   } catch(e) { error('edit-error',e.message);$('article-metadata').open=true; }
-  finally { $('preview-button').disabled=false;$('preview-button').textContent='下一步：确认保存'; }
+  finally { $('preview-button').disabled=importing;$('preview-button').textContent='下一步：确认保存'; }
 });
 $('reviewed').addEventListener('change',updateSave);$('replace').addEventListener('change',updateSave);
 $('save').addEventListener('click',async()=>{
-  if(!plan||writing)return;
+  if(!plan||writing||importing)return;
   let refreshTags=false;
   const current=plan;const source=loadedEntry;writing=true;updateSave();error('review-error','');
   const controls=[...form.querySelectorAll('input,select,textarea,button')].filter(el=>!el.disabled);

@@ -8,10 +8,11 @@ interface Props { title: string; description?: string; section?: "home" | "resou
 const { title, description = 'XUCHENXU2004 的个人数字空间', section='home' } = Astro.props;
 const sections = [{ label:'首页', href:'/', key:'home' }, { label:'资源目录', href:'/resources/', key:'resources' }, { label:'专题合集', href:'/collections/', key:'collections' }, { label:'收录归档', href:'/archive/', key:'archive' }];
 const nav = [
-  { label:'主页', href:import.meta.env.PUBLIC_HOME_URL || 'https://xuchenxu2004.com', key:'home' },
-  { label:'博客', href:import.meta.env.PUBLIC_BLOG_URL || 'https://blog.xuchenxu2004.com', key:'blog' },
-  { label:'知识库', href:import.meta.env.PUBLIC_KNOWLEDGE_URL || 'https://lib.xuchenxu2004.com', key:'knowledge' },
+  { label:'主页', href:import.meta.env.PUBLIC_HOME_URL || (import.meta.env.DEV ? 'http://127.0.0.1:5173' : 'https://xuchenxu2004.com'), key:'home' },
+  { label:'博客', href:import.meta.env.PUBLIC_BLOG_URL || (import.meta.env.DEV ? 'http://127.0.0.1:5175' : 'https://blog.xuchenxu2004.com'), key:'blog' },
+  { label:'知识库', href:import.meta.env.PUBLIC_KNOWLEDGE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:5174' : 'https://lib.xuchenxu2004.com'), key:'knowledge' },
   { label:'信息库', href:'/', key:'info' },
+  { label:'Minecraft Wiki', href:import.meta.env.PUBLIC_MC_URL || 'https://mc.xuchenxu2004.com', key:'mc' },
 ];
 ---
 <!doctype html>

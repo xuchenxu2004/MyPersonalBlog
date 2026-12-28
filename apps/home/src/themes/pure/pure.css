@@ -166,6 +166,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px soli
   .main-nav { gap: .95rem; }
   .mobile-nav { display: block; }
   .main-nav a[data-section='projects'], .main-nav a[data-section='life'] { display: none; }
+  :lang(en) .pure-header-shell[data-scrolled='true'] .main-nav a[data-section='mc'] { display: none; }
 }
 @media(max-width: 960px) {
   .wrap, .site-header { width: calc(100% - 2rem); }
@@ -253,3 +254,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px soli
   .pure-header-shell[data-scrolled='true'] .main-nav a[data-section='life'] { display: none; }
   .pure-header-shell[data-scrolled='true'] .mobile-nav { display: block; }
 }
+/* The compact header is capped at 56.7rem, even on wide desktop displays. */
+html:lang(en) .pure-header-shell[data-scrolled='true'] .main-nav { gap: .85rem; }
+html:lang(en) .pure-header-shell[data-scrolled='true'] .main-nav a:is([data-section='projects'], [data-section='life']) { display: none; }
+html:lang(en) .pure-header-shell[data-scrolled='true'] .mobile-nav { display: block; }

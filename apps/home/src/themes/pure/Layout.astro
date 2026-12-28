@@ -3,8 +3,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import Icon from '../../components/Icon.astro';
 import { copy, site, pagePath, type Locale, type Page } from '../../lib/site';
 import './pure.css';
-import { existsSync } from 'node:fs';
-const hasLocalFonts = ['satoshi-regular.woff2','satoshi-medium.woff2'].every(name => existsSync(new URL('../../../public/fonts/' + name, import.meta.url)));
+const hasLocalFonts = import.meta.env.HAS_LOCAL_FONTS;
 interface Props { lang: Locale; page?: Page }
 const { lang, page = 'home' } = Astro.props;
 const t = copy[lang];

@@ -133,12 +133,12 @@ export const navBarConfig: NavBarConfig = {
 		{ name: "快捷导航", url: "/nav/", icon: "material-symbols:explore" },
 		LinkPreset.About,
 		{
-			name: "Links", url: "#", icon: "material-symbols:link",
+			name: "站点", url: "#", icon: "material-symbols:link",
 			children: [
-				{ name: "个人主页", url: "https://xuchenxu2004.com", external: true, icon: "material-symbols:home" },
-				{ name: "知识库", url: "https://lib.xuchenxu2004.com", external: true, icon: "material-symbols:book" },
-				{ name: "信息库", url: "https://info.xuchenxu2004.com", external: true, icon: "material-symbols:folder" },
-				{ name: "Minecraft", url: "https://mc.xuchenxu2004.com", external: true, icon: "material-symbols:stadia-controller" },
+				{ name: "个人主页", url: import.meta.env?.PUBLIC_HOME_URL || (import.meta.env?.DEV ? "http://127.0.0.1:5173" : "https://xuchenxu2004.com"), external: true, icon: "material-symbols:home" },
+				{ name: "知识库", url: import.meta.env?.PUBLIC_KNOWLEDGE_URL || (import.meta.env?.DEV ? "http://127.0.0.1:5174" : "https://lib.xuchenxu2004.com"), external: true, icon: "material-symbols:book" },
+				{ name: "信息库", url: import.meta.env?.PUBLIC_INFO_URL || (import.meta.env?.DEV ? "http://127.0.0.1:5176" : "https://info.xuchenxu2004.com"), external: true, icon: "material-symbols:folder" },
+				{ name: "Minecraft Wiki", url: import.meta.env?.PUBLIC_MC_URL || "https://mc.xuchenxu2004.com", external: true, icon: "material-symbols:stadia-controller" },
 				{ name: "GitHub", url: "https://github.com/xuchenxu2004", external: true, icon: "fa7-brands:github" },
 			],
 		},

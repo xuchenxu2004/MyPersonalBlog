@@ -14,7 +14,7 @@
 
 - 学习笔记已按主题迁到 `apps/knowledge/topics/`。从知识库「归档」进入 `/archive/`，可按旧站的五个栏目浏览。索引在 `apps/knowledge/archive/index.md`。
 - 博客的「快捷导航」沿用 `/nav/`。在 `apps/blog/src/data/quick-links.ts` 维护分组和链接。
-- 个人主页的 `apps/home/public/_redirects` 将旧文章和导航地址引到对应的新页面。修改笔记路径时请同步更新旧站索引和跳转。
+- 个人主页的 `apps/home/public/_redirects` 将旧文章和导航地址引到对应的新页面。修改笔记路径时请同步更新旧站索引和跳转，再运行 `pnpm check:legacy`。
 - Minecraft 的文章、金色西瓜、附魔书和相关图片由独立 Wiki 维护。原 VitePress 站点已从本工作区移出。
 
 ## 分支管理
@@ -28,9 +28,10 @@
 
 ## 本地开发
 
-在本仓库根目录执行各站点的开发命令。Minecraft 请使用独立仓库的开发说明。
+使用 Node.js 24.13.0 和 pnpm 10.11.0。在仓库根目录先为目标应用独立安装依赖，例如 `pnpm --dir apps/home install --frozen-lockfile`。Minecraft 请使用独立仓库的开发说明。
 
 - 个人站点：`pnpm home:dev`、`pnpm blog:dev`、`pnpm knowledge:dev`、`pnpm info:dev`。
-- 本地发布台：`pnpm content:studio`（个人站点工作区）。
+- 首次启动[本地发布台](tools/publisher/README.md)前执行 `pnpm install --frozen-lockfile` 和 `pnpm content:install`，然后运行 `pnpm content:studio`。
+- `pnpm content:test` 验证发布台及旧站内容。站点测试先执行构建，再在对应应用目录运行 `pnpm test`。
 
 生产部署与目录细节参见 [站点架构](SITE-ARCHITECTURE.md)。私人文件不得提交到公开仓库。

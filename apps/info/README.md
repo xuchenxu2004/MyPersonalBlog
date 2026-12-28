@@ -1,36 +1,61 @@
 # XUCHENXU2004 · 信息库
 
-采用私人收集、公开精选的模式。公开资源使用 `src/content/resources/*.md`，包含 title、description、url、category、tags、added 与 published。仅 `published: true` 且 `publication` 缺省或为 `published` 的条目进入公开页面。发布台为新资源默认设置草稿；可在「文章管理」中重新编辑及归档。GitHub、arXiv、VitePress 是初始示例资源。
+[信息库](https://info.xuchenxu2004.com) 使用 Astro 静态生成，按分类、标签、专题和收录时间整理公开精选资源。私人收件箱位于仓库根目录的 `private-inbox/`，不进入 Git 或站点构建。
 
-固定类别由 `src/categories.json` 维护，数组顺序就是筛选选项顺序。已公开资源使用的其他类别也会加入筛选；在发布台可直接新增类别。详见根目录的 [内容分类与命名规范](../../CONTENT-TAXONOMY.md)。
+## 开发与部署
 
-本地私人收件箱位于项目根目录的 `private-inbox/`，不会进入 Git 或本应用构建。复制根目录 `templates/inbox-entry.md` 手动收集信息，在本人确认公开之后另建精选资源条目。请勿把私人内容放入本应用目录，published 不是访问控制。当前未实现网页端私人写入、RSS 自动采集、网络存档或账号登录。
+使用 Node.js ≥ 22.23.4 和 pnpm 10.11.0。信息库有独立的依赖和锁文件。从仓库根目录执行以下命令，停止开发服务器后再构建。**先运行 `pnpm build`，再用 `pnpm test` 验证最新的 `dist/` 产物。**
 
-安装：`pnpm install --frozen-lockfile`；开发：`pnpm dev`；构建：`pnpm build`；产物目录：`dist`。
-Cloudflare Pages 项目 `xu-info` 从 `main` 分支的 `apps/info` 运行 `pnpm build` 并发布 `dist`。
+```sh
+cd apps/info
+pnpm install --frozen-lockfile
+pnpm dev       # http://127.0.0.1:5176
+pnpm check
+pnpm build
+pnpm test
+pnpm preview   # http://127.0.0.1:4176
+```
 
-交叉链接由 PUBLIC_HOME_URL、PUBLIC_KNOWLEDGE_URL、PUBLIC_INFO_URL、PUBLIC_BLOG_URL 配置。
+安装后也可在仓库根目录运行 `pnpm info:dev`、`pnpm info:build` 和 `pnpm info:preview`。Cloudflare Pages 项目 `xu-info` 从 `main` 分支的 `apps/info` 执行 `pnpm build`，发布 `dist/`。
 
+## 站点导航
 
-## 页面与主题架构
+`src/layouts/SiteLayout.astro` 中的信息库入口始终指向本站 `/`。其他站点通过 `PUBLIC_INFO_URL` 指向信息库。下表列出本站对外链接的默认值，开发端口使用 `http://127.0.0.1`。
 
-默认采用 Minted Directory 的 Brookmint 适配配色；首页采用卡片展示，资源目录默认采用 Directory 风格紧凑列表，但全部页面统一使用 Minted 配色及深浅色模式。参照上游原主题的侧栏、资源卡片、搜索和标签交互，不引入商业目录、追踪或额外数据源依赖。上游：[Minted Directory](https://github.com/masterkram/minted-directory-astro)，许可证：`public/licenses/minted-directory.txt`。
+| 目标 | 变量 | 构建默认地址 | 开发默认值 |
+| --- | --- | --- | --- |
+| 主页 | `PUBLIC_HOME_URL` | `https://xuchenxu2004.com` | 5173 |
+| 博客 | `PUBLIC_BLOG_URL` | `https://blog.xuchenxu2004.com` | 5175 |
+| 知识库 | `PUBLIC_KNOWLEDGE_URL` | `https://lib.xuchenxu2004.com` | 5174 |
+| Minecraft Wiki | `PUBLIC_MC_URL` | `https://mc.xuchenxu2004.com` | 正式域名 |
+
+静态预览沿用构建时写入的地址。产物测试会核对跨站链接，需与构建使用相同的环境变量。联调本地主页时，可在 `apps/info` 目录运行以下命令。
+
+```sh
+(
+  export PUBLIC_HOME_URL=http://127.0.0.1:4173
+  pnpm build && pnpm test && pnpm preview
+)
+```
+
+## 收录与发布
+
+1. 复制[收件箱模板](../../templates/inbox-entry.md)到 `private-inbox/` 保存私人资料。确认可公开后，再将精选内容写入 `src/content/resources/` 下的 Markdown 文件。发布状态只控制页面展示，私人内容必须留在应用目录之外。
+2. 填写 `title`、`description`、`url`、`category`、`tags`、`added` 和 `published`。来源限 HTTP 或 HTTPS。发布台默认新建草稿，可在「文章管理」中编辑或归档。
+3. 只有 `published: true` 且 `publication` 缺省或为 `published` 的条目才会生成详情页，并进入搜索、统计、专题和收录归档。
+4. `src/categories.json` 决定固定类别及顺序，公开资源使用的其他类别会追加到筛选项。发布台也可新增类别。详见[内容分类与命名规范](../../CONTENT-TAXONOMY.md)。
+
+## 页面与主题
 
 | 路由 | 用途 |
 | --- | --- |
-| `/` | 首页：全局搜索、资源分类、已有内容的专题合集、最近六条资源 |
-| `/resources/` | 资源目录：默认列表，支持卡片切换及分类、标签、关键词组合筛选 |
-| `/resources/<id>/` | 对每条公开资源自动生成详情页：个人摘要、来源、标签、同专题相关资源 |
+| `/` | 全局搜索、资源分类、有内容的专题和最近六条资源 |
+| `/resources/` | 紧凑列表或卡片视图，可组合筛选分类、标签和关键词 |
+| `/resources/<id>/` | 资源摘要、原始来源、标签和相关资源 |
 | `/collections/` | 专题合集总览 |
-| `/collections/<id>/` | 自动匹配分类、标签的专题页 |
-| `/archive/` | 按收录年月组织的公开资源归档，不含 publication: archived 的条目 |
+| `/collections/<id>/` | 按分类或标签匹配的专题页 |
+| `/archive/` | 按收录年月组织的公开资源 |
 
-- `src/lib/resources.ts`：统一公开条件、排序、路由、分类及专题匹配；专题配置在 `topicGroups` 中维护，可按需新增与修改。
-- `src/components/ResourceCard.astro`：公共卡片，标题进入站内详情，来源链接打开原站。
-- `src/styles/site.css`、`src/styles/pages.css`：公共布局及页面布局。
-- `src/themes/minted.css`：统一主题配色；`src/themes/directory.css`：紧凑列表布局；`src/themes/config.ts`：主题标识。
-- 本地预览：`pnpm build && pnpm preview`，默认 4176 端口。
-- 旧首页 `/?tag=…`、`/?category=…`、`/?q=…` 会跳转至目录并保留筛选。旧主题预览参数不再改变整体配色。
-- 资源详情只使用已公开的现有字段，不复制外部正文、不自动生成个人评价；如未来需要单独的评价字段，应与发布台一起扩展，避免编辑时丢失。
-
-不改变资源内容目录或发布台接口。仅公开条目参与路线生成、专题、分类统计及搜索，私人收件箱不参与构建。
+- 旧首页链接中的 `q`、`category` 和 `tag` 参数会随跳转保留到资源目录。
+- `src/lib/resources.ts` 管理公开筛选、排序、路由和专题匹配，在 `topicGroups` 中维护专题。`src/components/ResourceCard.astro` 的标题进入站内详情，来源链接打开原站。
+- 主题参考 [Minted Directory](https://github.com/masterkram/minted-directory-astro)（[许可证](public/licenses/minted-directory.txt)）。`src/themes/minted.css` 管理深浅配色，`src/themes/directory.css` 管理紧凑列表，公共和页面布局在 `src/styles/`。

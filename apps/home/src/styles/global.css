@@ -132,7 +132,7 @@ html[lang='zh-CN'] .hero h1 { font-size: clamp(45px, 6.1vw, 76px); letter-spacin
 .site-footer a { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 1060px) {
   .mobile-nav { display: block; }
-  .main-nav a[data-section='projects'], .main-nav a[data-section='life'], .main-nav a[data-section='blog'], .main-nav a[data-section='info'] { display: none; }
+  .main-nav a[data-section='projects'], .main-nav a[data-section='life'], .main-nav a[data-section='blog'], .main-nav a[data-section='info'], .main-nav a[data-section='mc'] { display: none; }
 }
 @media (max-width: 760px) {
   .site-header { top: 12px; width: calc(100% - 26px); height: 55px; padding: 0 11px 0 18px; border-radius: 17px; gap: 10px; }
