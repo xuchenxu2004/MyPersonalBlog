@@ -1,9 +1,9 @@
 name: Validate personal sites
 on:
   push:
-    branches: [site-foundation]
+    branches: [main]
   pull_request:
-    branches: [site-foundation]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
