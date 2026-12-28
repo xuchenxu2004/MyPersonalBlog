@@ -1,6 +1,8 @@
 import http from 'node:http';
+import { blogBuildArgs, buildBlog, themeState } from './themes.mjs';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, lstatSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { ROOT, catalog, parseImport, prepare, commit, getTemplate, listInbox, getInboxEntry, setInboxStatus, auditMedia, listArticles, getArticle, listArticleVersions, prepareArticleRestore } from './publisher.mjs';
 
@@ -11,6 +13,11 @@ const plans = new Map();
 const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/themes/': ['themes.html', 'text/html; charset=utf-8'],
+  '/themes/themes.js': ['themes.js', 'text/javascript; charset=utf-8'],
+  '/themes/themes.css': ['themes.css', 'text/css; charset=utf-8'],
+  '/vendor/markdown-it.min.js': ['vendor/markdown-it.min.js', 'text/javascript; charset=utf-8'],
+  '/live-preview.js': ['live-preview.js', 'text/javascript; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
 };
 const deployment = {
@@ -48,13 +55,15 @@ async function json(req, limit = 2 * 1024 * 1024) {
   }
   return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
-async function build(kind) {
+async function build(kind, request = { action: 'rebuild' }) {
   if (!['blog','knowledge','info'].includes(kind)) throw new Error('私人收件箱不参与构建。');
   if (building) throw new Error('已有构建正在进行，请等待完成。');
   building = true;
   try {
-    return await new Promise((resolve, reject) => {
-      const child = spawn('pnpm', [kind + ':build'], { cwd: ROOT, env: { ...process.env, ...deployment }, shell: false });
+    const run = (theme, output) => new Promise((resolve, reject) => {
+      const args = theme ? blogBuildArgs(output) : [kind + ':build'];
+      const env = { ...process.env, ...deployment };
+      const child = spawn('pnpm', args, { cwd: ROOT, env, shell: false });
       let log = '', timedOut = false;
       const add = chunk => { log = (log + String(chunk)).slice(-5000); };
       child.stdout.on('data', add); child.stderr.on('data', add);
@@ -62,25 +71,47 @@ async function build(kind) {
       child.on('error', error => { clearTimeout(timer); reject(error); });
       child.on('close', code => { clearTimeout(timer); resolve({ ok: !timedOut && code === 0, log, message: timedOut ? '构建超时。' : code === 0 ? '本地静态构建通过。' : '构建未通过，请查看日志。' }); });
     });
+    return await (kind === 'blog' ? buildBlog(request, run) : run());
   } finally { building = false; }
 }
-http.createServer(async (req, res) => {
+export async function handlePublisherRequest(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src http://127.0.0.1:4175; img-src 'self' data: blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   if (req.headers.host !== '127.0.0.1:' + PORT) return reply(res, 403, { error: '仅允许通过 127.0.0.1 访问。' });
   const pathname = new URL(req.url, ORIGIN).pathname;
   try {
-    if (req.method === 'GET' && files[pathname]) {
+    if (req.method === 'GET' && pathname.startsWith('/preview-media/')) {
+      // Read only ordinary raster files already located in the chosen public/media tree.
+      const parts=pathname.slice('/preview-media/'.length).split('/').map(decodeURIComponent);
+      const site=parts.shift();
+      if(!['blog','knowledge'].includes(site)||!parts.length||parts.some(p=>!p||p==='.'||p==='..'||/[\\/\x00-\x1f]/.test(p)))return reply(res,404,{error:'图片不可用。'});
+      const types={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp'};
+      const ext=parts.at(-1).split('.').at(-1).toLowerCase();
+      if(!Object.hasOwn(types,ext))return reply(res,404,{error:'图片不可用。'});
+      let file=ROOT;
+      try{
+        for(const segment of ['apps',site,'public','media',...parts]){
+          file=join(file,segment);
+          if(lstatSync(file).isSymbolicLink())throw new Error('symlink');
+        }
+        const stat=lstatSync(file);
+        if(!stat.isFile()||stat.size>24*1024*1024)throw new Error('invalid image');
+        const bytes=readFileSync(file);
+        res.writeHead(200,{'Content-Type':types[ext]});return res.end(bytes);
+      }catch{return reply(res,404,{error:'图片不可用。'});}
+    }
+    if (req.method === 'GET' && Object.hasOwn(files, pathname)) {
       const [name, type] = files[pathname];
       let content = readFileSync(new URL('public/' + name, import.meta.url), 'utf8');
-      if (pathname === '/') content = content.replace('__PUBLISHER_TOKEN__', token);
+      if (pathname === '/' || pathname === '/themes/') content = content.replace('__PUBLISHER_TOKEN__', token);
       res.writeHead(200, { 'Content-Type': type });
       return res.end(content);
     }
-    if (['/api/catalog','/api/inbox','/api/media','/api/articles'].includes(pathname) && req.method === 'GET') {
+    if (['/api/catalog','/api/inbox','/api/media','/api/articles','/api/themes'].includes(pathname) && req.method === 'GET') {
       if (req.headers['x-publisher-token'] !== token) return reply(res, 403, { error: '本地页面凭证失效，请刷新。' });
+      if (pathname === '/api/themes') return reply(res, 200, themeState());
       return reply(res, 200, pathname === '/api/catalog' ? catalog() : pathname === '/api/media' ? await auditMedia() : pathname === '/api/articles' ? listArticles() : listInbox());
     }
     if (req.method !== 'POST' || !pathname.startsWith('/api/')) return reply(res, 404, { error:'不存在的路径。' });
@@ -112,9 +143,15 @@ http.createServer(async (req, res) => {
       plans.delete(input.id);
       return reply(res, 200, result);
     }
+    if (pathname === '/api/themes') {
+      if (input.action !== 'preview') throw new Error('无效的主题操作。');
+      return reply(res, 200, await build('blog', input));
+    }
     if (pathname === '/api/build') return reply(res, 200, await build(input.kind));
     return reply(res, 404, { error: '不存在的操作。' });
   } catch (error) {
     return reply(res, 400, { error: error instanceof Error ? error.message : '操作失败。' });
   }
-}).listen(PORT, '127.0.0.1', () => console.log('XUCHENXU2004 本地内容发布台：' + ORIGIN + '/\n仅本机可访问，不会自动推送 GitHub。'));
+}
+
+if (import.meta.main) http.createServer(handlePublisherRequest).listen(PORT, '127.0.0.1', () => console.log('Xu. 本地内容发布台：' + ORIGIN + '/\n仅本机可访问，不会自动推送 GitHub。'));

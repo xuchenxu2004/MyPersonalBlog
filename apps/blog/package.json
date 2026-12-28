@@ -16,6 +16,7 @@
     "preview": "astro preview --host 127.0.0.1 --port 4175 --strictPort",
     "astro": "astro",
     "type-check": "tsc --noEmit",
+    "test:themes": "node --test ../../tools/publisher/mizuki.integration.test.mjs",
     "test": "node --experimental-strip-types --test tests/markdown-enhancements.test.mjs tests/layout-regressions.test.mjs tests/image-loading.test.mjs tests/music-player-loading.test.mjs && node tests/crypto.test.mjs",
     "prepare-fonts": "node scripts/prepare-fonts.mjs",
     "check-fonts": "node scripts/check-font-loading.mjs",

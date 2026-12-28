@@ -524,7 +524,7 @@ export function listArticles() {
         const d=articleDescriptor(dir+'/'+file.name,topicSet);
         const details=articleDetails(d,existing(d.relative));
         const {kind,relative,slug,topic,title,description,tags,dates,category,publication,digest}=details;
-        entries.push({kind,path:relative,slug,topic,category:kind==='knowledge'?topics.get(topic):category,title,description,tags,publication,date:dates.updated||dates.date||dates.added||dates.created||'',digest});
+        entries.push({kind,path:relative,slug,topic,category:kind==='knowledge'?topics.get(topic):category,title,description,tags,publication,date:dates.updated||dates.date||dates.added||dates.created||'',modifiedAt:lstatSync(safePath(relative)).mtime.toISOString(),digest});
       }catch{skipped++;}
     }
   }

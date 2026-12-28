@@ -18,12 +18,13 @@
     "blog:dev": "pnpm --dir apps/blog dev",
     "blog:build": "pnpm --dir apps/blog build",
     "blog:preview": "pnpm --dir apps/blog preview",
+    "blog:compare": "node tools/publisher/compare.mjs",
     "info:dev": "pnpm --dir apps/info dev",
     "info:build": "pnpm --dir apps/info build",
     "info:preview": "pnpm --dir apps/info preview",
     "content:install": "pnpm --dir tools/publisher install --frozen-lockfile",
     "content:studio": "node tools/publisher/server.mjs",
-    "content:test": "node --test tools/publisher/publisher.test.mjs",
+    "content:test": "node --test tools/publisher/publisher.test.mjs tools/publisher/themes.test.mjs tools/publisher/preview.test.mjs",
     "knowledge:install": "pnpm --dir apps/knowledge install --frozen-lockfile"
   },
   "dependencies": {

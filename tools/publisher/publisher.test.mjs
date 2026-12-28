@@ -370,6 +370,7 @@ test('三种站点的发布状态统一；草稿、归档不参与公开目录�
         assert.equal(getArticle(saved.path).publication,publication);
         const entry=listArticles().entries.find(x=>x.path===saved.path);
         assert.equal(entry.publication,publication);assert.equal(entry.kind,kind);
+        assert.ok(Number.isFinite(Date.parse(entry.modifiedAt)));
         if(kind==='knowledge'){
           const excluded=[];readCatalog(excluded);
           assert.equal(excluded.includes(saved.path.replace('apps/knowledge/','')),publication!=='published');

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="publisher-token" content="__PUBLISHER_TOKEN__">
+  <title>博客预览 · Xu.</title>
+  <link rel="stylesheet" href="./themes.css">
+  <script src="./themes.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="shell bar">
+      <a class="brand" href="http://127.0.0.1:4175/">Xu<span>.</span></a>
+      <span class="product">博客预览</span>
+      <span id="local">本机 · Mizuki</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="title-row">
+      <div>
+        <h1>对比电脑与手机排版</h1>
+        <p>选择已构建的页面，检查标题换行、导航和图文布局。</p>
+      </div>
+      <div class="actions">
+        <button hidden id="refresh" type="button">更新预览</button>
+        <a class="solid" id="open" href="http://127.0.0.1:4175/" target="_blank" rel="noopener">打开完整页面 ↗</a>
+      </div>
+    </div>
+    <div id="controls" hidden>
+      <label>预览页面<select id="page"></select></label>
+      <div class="switch" role="group" aria-label="预览宽度">
+        <button type="button" aria-pressed="true" data-size="both">对比</button>
+        <button type="button" aria-pressed="false" data-size="desktop">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="2"/><path d="M10 14v3m-4 0h8"/></svg>电脑
+        </button>
+        <button type="button" aria-pressed="false" data-size="mobile">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="1.5" width="10" height="17" rx="2"/><path d="M9 15.5h2"/></svg>手机
+        </button>
+      </div>
+    </div>
+    <div id="message" role="status">正在读取预览…</div>
+    <pre id="log" role="alert" hidden></pre>
+    <section id="cards" aria-label="博客页面预览" data-size="both"></section>
+    <template id="card">
+      <article>
+        <div class="caption"><h2></h2><span class="badge"></span></div>
+        <div class="screen"><iframe referrerpolicy="no-referrer"></iframe></div>
+      </article>
+    </template>
+    <footer><div><p id="note"></p><p id="built"></p></div></footer>
+  </main>
+</body>
+</html>
