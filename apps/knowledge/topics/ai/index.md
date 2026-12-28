@@ -1,12 +1,12 @@
 ---
 title: "人工智能"
-description: "从基础原理到模型与应用。"
+description: "机器学习、大语言模型与知识检索。"
 aside: false
-order: 20
+order: 40
 ---
 
 # 人工智能
 
-从基础原理到模型与应用。
+机器学习、大语言模型与知识检索。
 
 <TopicDirectory />

@@ -1,12 +1,12 @@
 ---
-title: "摄影技术"
-description: "摄影基础、器材及图像处理。"
+title: "艺术与设计"
+description: "摄影、视觉设计与交互设计。"
 aside: false
-order: 60
+order: 100
 ---
 
-# 摄影技术
+# 艺术与设计
 
-摄影基础、器材及图像处理。
+摄影、视觉设计与交互设计。
 
 <TopicDirectory />

@@ -40,7 +40,7 @@ test('知识库使用真实目录与安全单行标题，预览不写文件', as
 });
 test('基础主题自动纳入发布台，博客和信息类别读取各自配置', async () => {
   const current = catalog();
-  assert.ok(current.topics.some(t => t.path === 'topics/mathematics-statistics/applied-statistics' && t.label === '数学与统计 / 应用统计与数据分析'));
+  assert.ok(current.topics.some(t => t.path === 'topics/mathematics-statistics/applied-statistics' && t.label === '数学与基础科学 / 应用统计与数据分析'));
   assert.ok(current.topics.some(t => t.path === 'topics/humanities-social-sciences/history-culture'));
   for (const [site, categories] of [['blog', current.blogCategories], ['info', current.resourceCategories]]) {
     const presets = JSON.parse(readFileSync(file('apps/' + site + '/src/categories.json'), 'utf8'));

@@ -116,3 +116,11 @@ export function sidebarFor(node: CatalogNode): SidebarItem {
     ...(node.children.length > 0 ? { items: node.children.map(sidebarFor), collapsed: true } : {}),
   }
 }
+
+// Keep empty destinations available to the editor even before first publication.
+export function publicCatalog(excluded?: string[]): CatalogNode[] {
+  const populated = (nodes: CatalogNode[]): CatalogNode[] =>
+    nodes.filter(node => node.articleCount > 0)
+      .map(node => ({ ...node, children: populated(node.children) }))
+  return populated(readCatalog(excluded))
+}

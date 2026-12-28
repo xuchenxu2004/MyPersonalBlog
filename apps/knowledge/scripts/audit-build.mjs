@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { existsSync, statSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readCatalog } from '../catalog.mts';
+import { publicCatalog } from '../catalog.mts';
 import { tagPath } from '../src/lib/tag-path.mjs';
 
 const app = fileURLToPath(new URL('../', import.meta.url));
 const root = resolve(app, process.env.KNOWLEDGE_OUTPUT_DIR || 'dist');
 const flatten = nodes => nodes.flatMap(node => [node, ...flatten(node.children)]);
 const excluded = [];
-const nodes = flatten(readCatalog(excluded));
+const nodes = flatten(publicCatalog(excluded));
 const tags = new Set(nodes.filter(n => n.kind === 'article').flatMap(n => n.tags));
 const sections = ['/', '/posts/', '/categories/', '/archives/', '/tags/', '/search/', '/about/', '/reading/', '/guide/'];
 const files = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -41,6 +41,11 @@ let images = 0;
 for (const path of htmlFiles) {
   const html = readFileSync(path, 'utf8');
   const name = relative(root, path);
+  const redirect = html.match(/<meta[^>]*http-equiv="refresh"[^>]*url=([^"]+)/i);
+  if (redirect) {
+    assert.ok(hasDestination(new URL(redirect[1], 'https://local.invalid').pathname), name + ': broken redirect');
+    continue;
+  }
   assert.equal([...html.matchAll(/<h1(?:\s|>)/gi)].length, 1, name + ': expected one h1');
   // Only root-relative navigations/assets, not external links or inline code.
   for (const match of html.matchAll(/\s(?:href|src)=(["'])(\/(?!\/)[^"'<>]*?)\1/g)) {

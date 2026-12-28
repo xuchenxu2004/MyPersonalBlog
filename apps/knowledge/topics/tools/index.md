@@ -1,12 +1,12 @@
 ---
-title: "软件与工具"
-description: "软件使用与效率工作流。"
+title: "数字工具与自动化"
+description: "系统工具、办公软件与自动化工作流。"
 aside: false
-order: 30
+order: 50
 ---
 
-# 软件与工具
+# 数字工具与自动化
 
-软件使用与效率工作流。
+系统工具、办公软件与自动化工作流。
 
 <TopicDirectory />

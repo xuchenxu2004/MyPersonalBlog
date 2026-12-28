@@ -1,12 +1,12 @@
 ---
-title: "运动科学"
-description: "训练理论与骑行相关知识。"
+title: "健康与运动"
+description: "运动原理、训练、营养与恢复。"
 aside: false
-order: 50
+order: 110
 ---
 
-# 运动科学
+# 健康与运动
 
-训练理论与骑行相关知识。
+运动原理、训练、营养与恢复。
 
 <TopicDirectory />

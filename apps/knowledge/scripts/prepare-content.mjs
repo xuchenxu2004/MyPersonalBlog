@@ -3,14 +3,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync,
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import matter from 'gray-matter';
-import { readCatalog } from '../catalog.mts';
+import { publicCatalog } from '../catalog.mts';
 import { tagSlug } from '../src/lib/tag-path.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const outputParent = join(root, 'src/content');
 const output = join(outputParent, 'docs');
 const ownership = '.generated-by-knowledge';
-const catalog = readCatalog();
+const catalog = publicCatalog();
 
 function stripLeadingTitle(body) {
   // Starlight emits the page title itself. Our source templates include it as a leading H1.
