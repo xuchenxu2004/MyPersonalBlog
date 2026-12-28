@@ -7,6 +7,8 @@
 本地私人收件箱位于项目根目录的 `private-inbox/`，不会进入 Git 或本应用构建。复制根目录 `templates/inbox-entry.md` 手动收集信息，在本人确认公开之后另建精选资源条目。请勿把私人内容放入本应用目录，published 不是访问控制。当前未实现网页端私人写入、RSS 自动采集、网络存档或账号登录。
 
 安装：`pnpm install --frozen-lockfile`；开发：`pnpm dev`；构建：`pnpm build`；产物目录：`dist`。
+Cloudflare Pages 项目 `xu-info` 从 `main` 分支的 `apps/info` 运行 `pnpm build` 并发布 `dist`。
+
 交叉链接由 PUBLIC_HOME_URL、PUBLIC_KNOWLEDGE_URL、PUBLIC_INFO_URL、PUBLIC_BLOG_URL 配置。
 
 
