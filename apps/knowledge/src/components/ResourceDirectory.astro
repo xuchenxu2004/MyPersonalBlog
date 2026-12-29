@@ -5,16 +5,25 @@ import KnowledgeIcon from './KnowledgeIcon.astro';
 
 interface Props { node: CatalogNode }
 const { node } = Astro.props;
+const simplify = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
 // Index the text of published documents only, including subject headings, source names and ISBNs.
 const sections = ['官方样题与配套资料', '书目与评分文件', '题型例解', '方法与语言笔记'];
 const notes = node.children.map(note => {
+  const volume = note.url.match(/\/cambridge-(\d+)\/?$/)?.[1];
   const group = note.tags.includes('官方样题') ? 0 : note.tags.includes('资料索引') ? 1 : note.tags.includes('题型例解') ? 2 : 3;
   const body = readFileSync(note.relativePath, 'utf8')
     .replace(/^---[\s\S]*?\n---\s*/, '')
-    .replace(/\]\([^)]*\)/g, ']')
-    .replace(/\s+/g, ' ');
-  return { ...note, group, keywords: [note.title, note.description, ...note.tags, body].join(' ').toLowerCase() };
+    .replace(/\]\([^)]*\)/g, ']');
+  const units = volume ? body.split(/^### Test /m).slice(1).map(section => {
+    const [test, skill] = section.split('\n')[0].split(' ');
+    const labels = Array.from(section.matchAll(/^:::details\[\w+ \d · (.+)\]/gm), m=>m[1]);
+    const terms = `剑桥雅思${volume} 剑${volume} 剑雅${volume} C${volume}T${test} Test${test} T${test} Test ${section}`;
+    return { test, skill, labels, keywords:simplify(terms.replace(/\s+/g,' ')) };
+  }) : [];
+  const keywords = simplify([note.title, ...note.tags, volume ? `剑${volume} 剑雅${volume} 剑桥雅思${volume} C${volume}` : note.description + ' ' + body].join(' ').replace(/\s+/g,' '));
+  return { ...note, group, volume, units, keywords };
 });
+const books = notes.filter(n=>n.volume).sort((a,b)=>Number(b.volume)-Number(a.volume));
 ---
 <div class="kb-reference not-content" data-resource-directory>
   <div class="reference-search" hidden>
@@ -25,8 +34,26 @@ const notes = node.children.map(note => {
     <span role="status" aria-live="polite">{notes.length} 篇</span>
   </div>
   <div data-pagefind-ignore>
+    <section class="volumes">
+      <h2>剑桥雅思 · 学术类 <small>12 册 · 48 套</small></h2>
+      <ul>
+        {books.map(book => <li data-index-text={book.keywords}>
+          <div class="volume">
+            <a href={book.url}><strong>剑 {book.volume}</strong></a>
+            {book.units.filter(u=>u.skill==='听力').map(u=>
+              <a href={book.url+'#test-'+u.test} aria-label={`剑 ${book.volume} Test ${u.test}`}>T{u.test}</a>
+            )}
+          </div>
+          {book.units.map(u=>
+            <a hidden class="match" data-unit={u.keywords} href={`${book.url}#test-${u.test}-${u.skill}`}>
+              <b>Test {u.test} {u.skill}</b>　{u.labels.join(' / ')}
+            </a>
+          )}
+        </li>)}
+      </ul>
+    </section>
     {sections.map((heading, i) => {
-      const entries = notes.filter(note => note.group === i);
+      const entries = notes.filter(note => !note.volume && note.group === i);
       return entries.length > 0 && <section>
         <h2>{heading}</h2>
         <ul>
@@ -50,10 +77,16 @@ const notes = node.children.map(note => {
     const count = root.querySelector<HTMLElement>('[role="status"]')!;
     const empty = root.querySelector<HTMLElement>('[data-no-result]')!;
     function filter() {
-      const tokens = input.value.toLowerCase().trim().split(/\s+/);
+      const tokens = input.value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').trim().split(/\s+/);
       let visible = 0;
       for (const row of rows) {
-        row.hidden = !tokens.every(t => row.dataset.indexText!.includes(t));
+        const matches = tokens.every(t => row.dataset.indexText!.includes(t));
+        let found = false;
+        for(const unit of row.querySelectorAll<HTMLElement>('[data-unit]')){
+          unit.hidden = matches || !tokens.every(t=>unit.dataset.unit!.includes(t));
+          if(!unit.hidden) found = true;
+        }
+        row.hidden = !matches && !found;
         if (!row.hidden) visible++;
       }
       for (const group of groups) group.hidden = !group.querySelector('li:not([hidden])');
@@ -75,6 +108,15 @@ const notes = node.children.map(note => {
   .reference-search span { font-size:.88em;white-space:nowrap }
   section { margin-block:1.7em }
   h2 { margin:0;font-size:1.18em;font-weight:650;color:var(--sl-color-white) }
+  h2 small { font-size:.72em;font-weight:400;margin-inline-start:.5em;color:var(--sl-color-gray-2) }
+  .volumes ul { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));column-gap:1.6em }
+  .volumes ul:has(.match:not([hidden])) { grid-template-columns:1fr }
+  .volume { display:flex;align-items:center;max-width:23em }
+  .volume a { flex:1;padding:.65em 0;text-align:center;color:var(--sl-color-gray-2);font-size:.95em;font-variant-numeric:tabular-nums }
+  .volume a:first-child { flex:2;text-align:left }
+  .volume a:hover,.match:hover { color:var(--kb-accent);text-decoration:underline;text-underline-offset:3px }
+  .match { color:var(--sl-color-gray-2);padding:0 0 .7em;font-size:.9em }
+  .match b { color:var(--kb-accent);font-weight:550 }
   ul { list-style:none;padding:0;margin:.55em 0 0 }
   li { margin:0;border-top:1px solid var(--kb-line) }
   a { display:block;padding:.82em 0;text-decoration:none }

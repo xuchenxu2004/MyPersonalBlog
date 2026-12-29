@@ -38,3 +38,34 @@ test('分册书目、评分原文和考官点评都可追溯',()=>{
   assert.match(get('writing-sources'),/考官/);
   assert.match(get('listening-sources'),/transcript\.pdf/);
 });
+
+test('剑桥雅思 10–21 按原册套号和四科收录，导读内不嵌入第三方题库',()=>{
+  const volumes = entries.filter(([n]) => n.tags.includes('分套导读'));
+  assert.equal(volumes.length,12);
+  for(let book=10;book<=21;book++) {
+    const [,md]=volumes.find(([n])=>n.url===hub.url+'cambridge-'+book);
+    assert.doesNotMatch(md,/https?:|<iframe|data:application|file:\/\//i);
+    const pages = JSON.parse(md.match(/^pages: (.*)$/m)[1]);
+    assert.equal(pages.length,7);
+    assert.ok(pages.every((n,i)=>Number.isInteger(n)&&n>(pages[i-1]||0)));
+    const parts=md.split(/^## Test /m).slice(1);
+    assert.equal(parts.length,4);
+    parts.forEach((part,i)=>{
+      const num=i+(book===12?5:1);
+      const [head,...units]=part.split(/^### Test /m);
+      assert.equal(head.trim(),String(num));
+      assert.equal(units.length,4);
+      ['听力','口语','阅读','写作'].forEach((skill,j)=>{
+        const unit=units[j];
+        assert.equal(unit.split('\n')[0],num+' '+skill);
+        assert.ok(md.includes('](#test-'+num+'-'+skill+')'));
+        const notes=Array.from(unit.matchAll(/^:::details\[(.+)\]\n\n(.+)\n\n:::$/gm));
+        assert.equal(notes.length,[4,3,3,2][j]);
+        notes.forEach(([,title,text],k)=>{
+          assert.ok(title.startsWith(['Part','Part','Passage','Task'][j]+' '+(k+1)+' · '));
+          assert.ok(text.length>=20);
+        });
+      });
+    });
+  }
+});

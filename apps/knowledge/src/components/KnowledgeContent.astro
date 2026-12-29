@@ -2,6 +2,7 @@
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import KnowledgeHome from './KnowledgeHome.astro';
 import ResourceDirectory from './ResourceDirectory.astro';
+import CambridgeReader from './CambridgeReader.astro';
 import ArticleDirectory from './ArticleDirectory.astro';
 import CategoryDirectory from './CategoryDirectory.astro';
 import ArchiveDirectory from './ArchiveDirectory.astro';
@@ -17,6 +18,7 @@ import { nodeFor, normalized } from '../lib/catalog';
 const { Renderer = Default } = Astro.props;
 const routeId = normalized(Astro.locals.starlightRoute.id);
 const current = nodeFor(routeId);
+const volume = routeId.match(/^topics\/learning\/ielts\/cambridge-(1\d|2[01])$/)?.[1];
 const selectedTag = routeId.startsWith('tags/') ? [...new Set(articles.flatMap(n=>n.tags))].find(tag=>normalized(tagPath(tag))===routeId) : undefined;
 ---
 {routeId === '' ? <KnowledgeHome />
@@ -28,6 +30,6 @@ const selectedTag = routeId.startsWith('tags/') ? [...new Set(articles.flatMap(n
   : routeId === 'reading' ? <ReadingDirectory />
   : routeId === 'search' ? <KnowledgeSearch />
   : routeId === 'about' ? <KnowledgeAbout />
-  : <><Renderer><slot /></Renderer>{current?.kind === 'topic' && (routeId === 'topics/learning/ielts'
+  : <>{volume && current && <CambridgeReader volume={volume} path={current.relativePath} />}<Renderer><slot /></Renderer>{current?.kind === 'topic' && (routeId === 'topics/learning/ielts'
       ? <ResourceDirectory node={current} />
       : <TopicDirectory node={current} />)}<Fragment>{current?.kind === 'article' && <RelatedNotes article={current}/>}</Fragment></>}

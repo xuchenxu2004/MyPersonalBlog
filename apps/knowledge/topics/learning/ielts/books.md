@@ -4,7 +4,7 @@ description: "按剑雅册号和 A、G 类查 ISBN、听力原文、听读答案
 order: 50
 tags: [雅思, IELTS, 资料索引, 剑桥雅思, 真题集]
 created: '2026-12-29'
-updated: '2026-12-29'
+updated: '2026-12-30'
 publication: published
 ---
 
@@ -14,19 +14,25 @@ publication: published
 
 **查书先看三个标记。** 例如「剑 20 A Test 3」指第 20 册学术类的第三套。A 是 Academic，G 或 GT 是 General Training。同册两类的阅读、写作材料不同，答案页码也可能不同。
 
+## 学术类分套导读
+
+[剑 21](./cambridge-21.md)　·　[剑 20](./cambridge-20.md)　·　[剑 19](./cambridge-19.md)　·　[剑 18](./cambridge-18.md)　·　[剑 17](./cambridge-17.md)　·　[剑 16](./cambridge-16.md)
+
+[剑 15](./cambridge-15.md)　·　[剑 14](./cambridge-14.md)　·　[剑 13](./cambridge-13.md)　·　[剑 12](./cambridge-12.md)　·　[剑 11](./cambridge-11.md)　·　[剑 10](./cambridge-10.md)
+
 ## 原文和答案在哪一页
 
-每格按 **听力原文 / 听读答案 / 写作示例** 排列，数字是书中印刷页码。点数字可打开出版社的目录或前言 PDF。举例来说，剑 20 A 的听读答案从第 118 页开始，G 类则从第 117 页开始。
+每格按 **听力原文 / 听读答案 / 写作示例** 排列，数字是书中印刷页码。带链接的数字可打开出版社的目录或前言 PDF。举例来说，剑 20 A 的听读答案从第 118 页开始，G 类则从第 117 页开始。
 
 ### 剑 15–21
 
 | 册号 | A 类 | G 类 |
 | --- | --- | --- |
-| 剑 21 | 查书内目录 | [94 / 116 / 124](https://assets.cambridge.org/97810098/26730/toc/9781009826730_toc.pdf) |
+| 剑 21 | 97 / 117 / 125 | [94 / 116 / 124](https://assets.cambridge.org/97810098/26730/toc/9781009826730_toc.pdf) |
 | 剑 20 | [97 / 118 / 126](https://assets.cambridge.org/97810098/14904/toc/9781009814904_toc.pdf) | [96 / 117 / 125](https://assets.cambridge.org/97810098/14911/toc/9781009814911_toc.pdf) |
 | 剑 19 | [99 / 120 / 128](https://assets.cambridge.org/97810094/54735/frontmatter/9781009454735_frontmatter.pdf#page=3) | 查书内目录 |
-| 剑 18 | 查书内目录 | 查书内目录 |
-| 剑 17 | 查书内目录 | [100 / 123 / 131](https://assets.cambridge.org/97811089/33834/toc/9781108933834_toc.pdf) |
+| 剑 18 | 99 / 119 / 127 | 查书内目录 |
+| 剑 17 | 96 / 119 / 127 | [100 / 123 / 131](https://assets.cambridge.org/97811089/33834/toc/9781108933834_toc.pdf) |
 | 剑 16 | [98 / 121 / 129](https://assets.cambridge.org/97811089/33858/toc/9781108933858_toc.pdf) | [98 / 121 / 129](https://assets.cambridge.org/97811089/33865/frontmatter/9781108933865_frontmatter.pdf#page=3) |
 | 剑 15 | [96 / 119 / 127](https://assets.cambridge.org/97811087/81619/frontmatter/9781108781619_frontmatter.pdf#page=3) | [98 / 121 / 129](https://assets.cambridge.org/97811087/81626/toc/9781108781626_toc.pdf) |
 
@@ -34,7 +40,7 @@ publication: published
 
 | 册号 | A 类 | G 类 |
 | --- | --- | --- |
-| 剑 14 | 查书内目录 | 查书内目录 |
+| 剑 14 | 97 / 119 / 127 | 查书内目录 |
 | 剑 13 | [97 / 118 / 126](https://assets.cambridge.org/97811084/50492/frontmatter/9781108450492_frontmatter.pdf#page=3) | [96 / 117 / 125](https://assets.cambridge.org/97811085/53193/toc/9781108553193_toc.pdf) |
 | 剑 12 | [95 / 116 / 124](https://assets.cambridge.org/97813166/37821/frontmatter/9781316637821_frontmatter.pdf#page=3) | [102 / 123 / 131](https://assets.cambridge.org/97813166/37838/frontmatter/9781316637838_frontmatter.pdf#page=3) |
 | 剑 11 | [103 / 124 / 132](https://assets.cambridge.org/97813165/03850/frontmatter/9781316503850_frontmatter.pdf#page=3) | [100 / 121 / 129](https://assets.cambridge.org/97813165/03881/frontmatter/9781316503881_frontmatter.pdf#page=3) |

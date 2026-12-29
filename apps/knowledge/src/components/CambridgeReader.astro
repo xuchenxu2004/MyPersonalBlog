@@ -1,0 +1,215 @@
+---
+import { readFileSync } from 'node:fs';
+import matter from 'gray-matter';
+
+interface Props { volume: string; path: string }
+const { volume, path } = Astro.props;
+const pages: number[] = matter(readFileSync(path, 'utf8')).data.pages;
+const tests = pages.slice(0,4).map((page,i) => ({ label:'Test '+(i+(volume==='12'?5:1)), page }));
+const destinations = [...tests,...['听力原文','听读答案','写作示例'].map((label,i)=>({label,page:pages[4+i]}))];
+---
+<section class="book-tools not-content" aria-label="对照原书" data-book={volume} data-pagefind-ignore hidden>
+  <div class="bar">
+    <strong>剑 {volume} · 对照原书</strong>
+    <button type="button" data-pdf>打开本机 PDF</button>
+    <input type="file" accept="application/pdf,.pdf" aria-label="选择本册 PDF" hidden />
+    <button type="button" data-sound>配套录音</button>
+    <input type="file" accept="audio/*" aria-label="选择本机录音" hidden />
+    <button type="button" data-close hidden>关闭文件</button>
+  </div>
+  <div data-panel hidden>
+    <div class="bar">
+      <select aria-label="原书目录">
+        {destinations.map(({label,page})=><option value={page}>{label} · p.{page}</option>)}
+      </select>
+      <label>页差 <input type="number" value="0" min="-999" max="999" aria-label="PDF 页码减去印刷页码" /></label>
+      <button type="button" data-save>在此浏览器保存本册</button>
+      <a target="_blank" rel="noopener noreferrer" data-open>单独打开</a>
+    </div>
+    <p>下拉菜单跳到各部分首页。若印刷第 10 页在 PDF 第 12 页，页差填 2。</p>
+    <div data-document></div>
+  </div>
+  <audio controls hidden></audio>
+  <p role="status">文件不会上传。可自选在此浏览器保存 PDF，录音仅当前页可用。</p>
+  <button type="button" data-forget hidden>移除本册缓存</button>
+</section>
+<script>
+  type Copy = { pdf: Blob; offset: string };
+  // Only store a local copy when specifically requested. Never persist filenames or file handles.
+  function localBook(volume: string, action: 'get'|'delete'|'put', value?: Copy) {
+    return new Promise<Copy | undefined>((resolve,reject)=>{
+      const init = indexedDB.open('knowledge.cambridge.books', 1);
+      init.onupgradeneeded = () => init.result.createObjectStore('books');
+      init.onerror = init.onblocked = () => reject();
+      init.onsuccess = () => {
+        const db = init.result;
+        const tx = db.transaction('books',action==='get'?'readonly':'readwrite');
+        const store = tx.objectStore('books');
+        const request = action==='get' ? store.get(volume) :
+          action==='put' ? store.put(value,volume) : store.delete(volume);
+        tx.oncomplete = () => resolve(action==='get'?request.result:undefined);
+        tx.onabort = tx.onerror = () => reject();
+        db.close();
+      };
+    });
+  }
+  for (const root of document.querySelectorAll<HTMLElement>('[data-book]')) {
+    const volume = root.dataset.book!;
+    const save = root.querySelector<HTMLButtonElement>('[data-save]')!;
+    const forget = root.querySelector<HTMLButtonElement>('[data-forget]')!;
+    const [pdf, sound] = root.querySelectorAll<HTMLInputElement>('input[type=file]');
+    const picker = root.querySelector<HTMLButtonElement>('[data-pdf]')!;
+    const audioPicker = root.querySelector<HTMLButtonElement>('[data-sound]')!;
+    const close = root.querySelector<HTMLButtonElement>('[data-close]')!;
+    const panel = root.querySelector<HTMLElement>('[data-panel]')!;
+    const viewer = root.querySelector<HTMLElement>('[data-document]')!;
+    const open = root.querySelector<HTMLAnchorElement>('[data-open]')!;
+    const select = root.querySelector('select')!;
+    const offset = root.querySelector<HTMLInputElement>('input[type=number]')!;
+    const player = root.querySelector('audio')!;
+    const status = root.querySelector<HTMLElement>('[role=status]')!;
+    const hint = status.textContent;
+    const saved = '已保存在此浏览器。移除缓存不会删除原文件。';
+    let book: Blob | undefined;
+    let pdfURL = '';
+    let audioURL = '';
+    let version = 0;
+
+    function display() {
+      if (!pdfURL) return;
+      const page = Math.max(1, Number(select.value) + Math.trunc(Number(offset.value)));
+      const frame = document.createElement('iframe');
+      frame.title = '本机 PDF · 第 ' + page + ' 页';
+      frame.src = pdfURL + '#page=' + page + '&view=FitH';
+      open.href = frame.src;
+      viewer.replaceChildren(frame);
+    }
+    function release() {
+      version++;
+      book = undefined;
+      viewer.replaceChildren();
+      open.removeAttribute('href');
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      if (pdfURL) URL.revokeObjectURL(pdfURL);
+      if (audioURL) URL.revokeObjectURL(audioURL);
+      pdfURL = audioURL = '';
+      pdf.value = sound.value = '';
+      offset.value = '0';
+      panel.hidden = player.hidden = close.hidden = true;
+      status.textContent = forget.hidden ? hint : saved;
+    }
+    function loadBook(blob: Blob) {
+      if (pdfURL) URL.revokeObjectURL(pdfURL);
+      book = blob;
+      pdfURL = URL.createObjectURL(book);
+      panel.hidden = close.hidden = false;
+      display();
+    }
+    async function restore() {
+      const current = version;
+      try {
+        const copy = await localBook(volume,'get');
+        if (!copy) return;
+        forget.hidden = false;
+        save.textContent = '更新本册缓存';
+        if (version !== current || !(copy.pdf instanceof Blob) || copy.pdf.type!=='application/pdf') return;
+        offset.value = copy.offset;
+        loadBook(copy.pdf);
+        status.textContent = saved;
+      } catch {
+        status.textContent = '当前浏览器无法使用本地缓存，仍可直接打开文件。';
+      }
+    }
+    save.onclick = async () => {
+      if (!book) return;
+      save.disabled = forget.disabled = true;
+      try {
+        await localBook(volume,'put',{pdf:book,offset:offset.value});
+        forget.hidden = false;
+        save.textContent = '更新本册缓存';
+        status.textContent = saved;
+      } catch {
+        status.textContent = '本册未保存。请检查浏览器的可用空间与存储设置。';
+      } finally { save.disabled = forget.disabled = false; }
+    };
+    forget.onclick = async () => {
+      save.disabled = forget.disabled = true;
+      try {
+        await localBook(volume,'delete');
+        forget.hidden = true;
+        save.textContent = '在此浏览器保存本册';
+        status.textContent = '本册缓存已移除，当前已打开的文件仍可阅读。';
+      } catch {
+        status.textContent = '缓存移除失败，请在浏览器设置中检查本站存储。';
+      } finally { save.disabled = forget.disabled = false; }
+    };
+    picker.onclick = () => pdf.click();
+    audioPicker.onclick = () => sound.click();
+    pdf.onchange = async () => {
+      const file = pdf.files?.[0];
+      if (!file) return;
+      pdf.value = '';
+      const current = ++version;
+      const signature = await file.slice(0,5).text().catch(()=>'');
+      if (version !== current) return;
+      if (signature !== '%PDF-') {
+        status.textContent = '无法识别 PDF，请重新选择原书文件。';
+        return;
+      }
+      status.textContent = hint;
+      loadBook(file.slice(0,file.size,'application/pdf'));
+    };
+    sound.onchange = () => {
+      const file = sound.files?.[0];
+      if (!file) return;
+      sound.value = '';
+      if (audioURL) URL.revokeObjectURL(audioURL);
+      audioURL = URL.createObjectURL(file);
+      player.src = audioURL;
+      close.hidden = player.hidden = false;
+      status.textContent = forget.hidden ? hint : saved;
+    };
+    select.onchange = offset.onchange = display;
+    close.onclick = release;
+    window.addEventListener('pagehide',event=>{ if(!event.persisted) release(); });
+
+    // Follow the native outline and deep links, keeping a single copy of the reader.
+    function locate() {
+      const heading = document.querySelectorAll<HTMLElement>('main .sl-markdown-content :is(h2,h3):target')[0];
+      const match = heading?.id.match(/^test-(\d+)/);
+      if (!match) return;
+      const testIndex = Number(match[1]) - (root.dataset.book==='12'?5:1);
+      if (testIndex<0 || testIndex>3) return;
+      const anchor = heading.closest('.sl-heading-wrapper') || heading;
+      if (anchor.nextElementSibling !== root) anchor.after(root);
+      select.selectedIndex = testIndex;
+      display();
+      heading.scrollIntoView({block:'start'});
+    }
+    window.addEventListener('hashchange',locate);
+    root.hidden = false;
+    locate();
+    restore();
+  }
+</script>
+<style>
+  .book-tools { background:var(--kb-card);border:1px solid var(--kb-line);border-radius:.6rem;padding:.7rem .9rem;margin:1rem 0;font-size:.91rem;color:var(--sl-color-gray-2) }
+  .book-tools [hidden],.book-tools[hidden] { display:none!important }
+  .bar { display:flex;align-items:center;gap:.45rem .85rem;flex-wrap:wrap }
+  .bar strong { color:var(--sl-color-white);margin-right:auto }
+  .book-tools button,.bar input,.bar select { background:var(--sl-color-bg);color:var(--kb-accent);font:inherit;padding:.35rem .55rem;border:1px solid var(--kb-line);border-radius:.4rem;cursor:pointer }
+  .bar button:hover { border-color:var(--kb-accent) }
+  .bar input { width:5em }
+  .bar a { color:var(--kb-accent) }
+  .book-tools p { font-size:.9em;line-height:1.6;margin:.4rem 0 0 }
+  .book-tools :is([data-panel],audio),.book-tools :global(iframe) { width:100%;margin-top:.75rem }
+  .book-tools :global(iframe) { height:58vh;border:1px solid var(--kb-line);display:block }
+  :global(main:has(.book-tools) .sl-markdown-content) :global(details:not(.not-content *)) { margin:.55rem 0;line-height:1.75;overflow-wrap:anywhere }
+  :global(main:has(.book-tools) .sl-markdown-content summary) { cursor:pointer }
+  @media(max-width:32rem) {
+    .bar strong { width:100% }
+    :global(main:has(.book-tools) .sl-markdown-content :is(th,td)) { padding:.45em .25em;font-size:.87em;white-space:nowrap }
+  }
+</style>
