@@ -7,6 +7,10 @@ const recent = [...articles].sort((a,b) => (b.updated || b.created || '').locale
 ---
 <div class="kb-home kb-landing not-content">
   <section class="kb-browse" aria-labelledby="kb-category-heading">
+    <a href="/ielts/" class="ielts-shortcut">
+      <strong>雅思练习室 <span aria-hidden="true">↗</span></strong>
+      <span>听说读写 · 备考攻略 · 我的错题</span>
+    </a>
     <div class="kb-section-header">
       <h2 id="kb-category-heading">按主题浏览</h2>
       <a href="/categories/">全部分类 <span aria-hidden="true">→</span></a>
@@ -25,6 +29,12 @@ const recent = [...articles].sort((a,b) => (b.updated || b.created || '').locale
     {recent.length ? <NoteList notes={recent} location library summary /> : <div class="kb-empty">暂未收录公开文档。</div>}
   </section>
 </div>
+<style>
+  .ielts-shortcut { display:grid; gap:.2rem; padding:.85rem 1.1rem; margin-bottom:1.4rem; color:var(--kb-accent); background:var(--kb-accent-soft); border:1px solid color-mix(in srgb,currentColor 24%,transparent); border-radius:.75rem; text-decoration:none; }
+  .ielts-shortcut:hover { border-color:currentColor; }
+  .ielts-shortcut strong { display:flex; justify-content:space-between; }
+  .ielts-shortcut > span { font-size:.85rem; color:var(--sl-color-gray-2); }
+</style>
 <script>
   // Preserve bookmarks of the former list-first homepage.
   const params = new URLSearchParams(location.search);

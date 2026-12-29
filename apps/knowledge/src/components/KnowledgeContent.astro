@@ -1,6 +1,7 @@
 ---
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import KnowledgeHome from './KnowledgeHome.astro';
+import IeltsPractice from '../ielts/Practice.astro';
 import ArticleDirectory from './ArticleDirectory.astro';
 import CategoryDirectory from './CategoryDirectory.astro';
 import ArchiveDirectory from './ArchiveDirectory.astro';
@@ -19,6 +20,7 @@ const current = nodeFor(routeId);
 const selectedTag = routeId.startsWith('tags/') ? [...new Set(articles.flatMap(n=>n.tags))].find(tag=>normalized(tagPath(tag))===routeId) : undefined;
 ---
 {routeId === '' ? <KnowledgeHome />
+  : routeId === 'ielts' ? <IeltsPractice />
   : routeId === 'posts' ? <ArticleDirectory />
   : routeId === 'categories' ? <CategoryDirectory />
   : routeId === 'archives' ? <ArchiveDirectory />

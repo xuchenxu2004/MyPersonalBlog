@@ -1,0 +1,97 @@
+---
+import bank from './questions.json';
+import './practice.css';
+const hub = '/topics/learning/ielts/';
+const skills = [
+  ['reading', '阅读', 'M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2zM12 6v15'],
+  ['listening', '听力', 'M3 13v-2a9 9 0 0 1 18 0v2M3 13h4v7H5a2 2 0 0 1-2-2zM21 13h-4v7h2a2 2 0 0 0 2-2z'],
+  ['writing', '写作', 'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4M13 21h8'],
+  ['speaking', '口语', 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6']
+];
+---
+<div class="ielts not-content" data-ielts>
+  <div class="ie-tools">
+    <nav aria-label="雅思备考资料">
+      <a href={hub}>四科攻略</a><a href={hub+'plan/'}>两周计划与评分</a>
+    </nav>
+    <span class="ie-save" role="status" data-storage>作答和笔记仅存于本浏览器</span>
+  </div>
+  <div class="ie-tabs" role="group" aria-label="选择科目">
+    {skills.map(([key, name, icon]) => <button type="button" data-view={key} aria-pressed={key === 'reading' ? 'true' : 'false'}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon}/></svg>
+      <b>{name}</b><small data-count>{bank.filter(q=>q.skill===key).length} 组</small>
+    </button>)}
+    <button type="button" data-view="mistakes" aria-pressed="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4zM9 9h6"/></svg>
+      <b>错题本</b><small data-count>0 组</small>
+    </button>
+  </div>
+  <noscript>开启 JavaScript 后可切换题目、判分和保存记录。也可以直接阅读上方的四科攻略。</noscript>
+  <div class="ie-layout">
+    <aside class="ie-index">
+      <div class="ie-row"><strong data-group>阅读题库</strong><small data-progress></small></div>
+      <div class="ie-meter"><span data-meter></span></div>
+      <label class="ie-search"><span class="kb-visually-hidden">在当前题库搜索</span><input data-search type="search" placeholder="搜题号、题型或原文" /></label>
+      <div class="ie-filters" data-reviews hidden>
+        <button type="button" data-filter="wrong" aria-pressed="true">待巩固</button>
+        <button type="button" data-filter="mastered" aria-pressed="false">已掌握</button>
+      </div>
+      <nav class="ie-questions" aria-label="选题">
+        {bank.map(q => <button type="button" data-pick={q.id} hidden={q.skill!=='reading'} aria-current={q.id==='R01' ? 'step' : undefined}>
+          <span>{q.id}</span><span>{q.title.split(' · ').at(-1)}</span><small></small>
+        </button>)}
+      </nav>
+      <p data-none hidden>当前没有匹配的题目。</p>
+      <a class="ie-guide" href={hub+'reading/'} data-guide>阅读攻略 →</a>
+    </aside>
+    <div class="ie-paper" data-paper>
+      <div class="ie-empty" hidden data-empty><h2>这里还没有练习</h2><p data-reason></p><button type="button" data-return>返回阅读题库</button></div>
+      {bank.map(q=><article data-exercise={q.id} hidden={q.id!=='R01'} tabindex="-1">
+        <div class="ie-row ie-kicker">
+          <span>{q.id}　/　{q.skill.toUpperCase()}</span>
+          <button type="button" data-flag aria-pressed="false">＋ 加入错题本</button>
+        </div>
+        <h2>{q.title}</h2>
+        {q.audio && <div class="ie-audio">
+          <a href={q.audio.url} target="_blank" rel="noopener noreferrer">播放官方机考录音 ↗</a>
+          <p>在新窗口听完录音，回到这里回答下方追问。<a href="https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test" target="_blank" rel="noopener noreferrer">备用入口</a></p>
+        </div>}
+        <div class="ie-prompt" lang="en">{q.prompt.split('\n\n').map(text=><p>{text}</p>)}</div>
+        {q.parts ? q.parts.map((part, i) => <fieldset data-part={i}>
+          <legend lang="en">{i+1}. {part.label}</legend>
+          <div class="ie-options">
+            {'choices' in part && part.choices ? part.choices.map(value=><label>
+              <input type="radio" name={q.id+'-'+i} value={value}/><span>{value}</span>
+            </label>) : <input type="text" aria-label={'第 '+(i+1)+' 题答案'} autocomplete="off" placeholder="输入英文答案" />}
+            <strong data-mark></strong>
+          </div>
+        </fieldset>) : <label class="ie-label">{q.skill==='speaking'?'口述后记下关键词':'我的作答'}
+          <textarea data-response rows={q.skill==='writing'?7:3} placeholder={q.skill==='writing'?'Write your response here…':'记下要点或完整回答…'}></textarea>
+          {q.skill==='writing'&&<small data-words>0 词</small>}
+        </label>}
+        <div class="ie-row ie-actions">
+          {q.parts && <button type="button" class="ie-primary" data-check>核对答案</button>}
+          <button type="button" data-reveal class:list={{'ie-primary':!q.parts}} aria-expanded="false" aria-controls={'model-'+q.id}>{q.parts?'直接看解析':'查看示范与解析'}</button>
+          <button type="button" data-retry>重新练习</button>
+        </div>
+        <p data-result role="status"></p>
+        <section hidden class="ie-model" id={'model-'+q.id} data-model>
+          <h3>{q.parts?'参考答案':q.audio?'追问参考答案':'参考示范'}</h3>
+          <p class="ie-answer">{q.answer}</p>
+          <h3>解题思路</h3><p>{q.why}</p>
+          {q.audio && <p><a target="_blank" rel="noopener noreferrer" href={q.audio.script}>录音原文 ↗</a> · <a target="_blank" rel="noopener noreferrer" href={q.audio.key}>官方原题答案 ↗</a>（仅对应机考原题）</p>}
+          <h3>换个条件再练</h3><p>{q.again}</p>
+          <button type="button" data-master>我已掌握</button>
+        </section>
+        <details data-journal><summary>我的笔记</summary><textarea rows="3" aria-label="个人笔记" data-note placeholder="哪里看错了？下次怎样判断？"></textarea></details>
+      </article>)}
+      <div class="ie-row ie-pager" data-pager>
+        <button type="button" data-prev>← 上一组</button><small data-index></small><button type="button" data-next>下一组 →</button>
+      </div>
+    </div>
+  </div>
+  <p class="ie-info">阅读题可以自动核对，答错的组会收入错题本。听力追问、写作和口语可对照示范自评。切换设备或清除网站数据后，原记录不会跟随。</p>
+</div>
+<script>
+  import './practice';
+</script>
