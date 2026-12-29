@@ -1,8 +1,8 @@
 ---
 title: "雅思写作｜从审题到第二稿"
 description: "分别练 A 类图表概览、G 类书信和 Task 2 主体段，用四项评分标准找出最值得重写的一句。"
-order: 40
-tags: [雅思, IELTS, 英语写作]
+order: 130
+tags: [雅思, IELTS, 写作, 方法笔记, 英语写作]
 created: '2026-12-29'
 updated: '2026-12-29'
 publication: published
@@ -12,7 +12,7 @@ publication: published
 
 拿出一篇旧作文，把第一段和每个主体段的第一句连起来读。如果读完还看不出你对题目有什么判断，先修正立场和段落分工，再处理用词。
 
-[开始写作练习](/ielts/?skill=writing) · [返回雅思专题](./index.md)
+[写作样题与资料](./writing-sources.md) · [雅思资料库](./index.md)
 
 ## 两项任务如何分配时间
 
@@ -97,4 +97,4 @@ publication: published
 
 隔一天收起示范，只看题目重写最弱的一段。对照两版时先看原来的问题是否消失，再看有没有引入新错误。自评和自动批改适合定位需要重写的句子，不能代替正式评分。
 
-[继续写作练习](/ielts/?skill=writing) · [A 类写作说明](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing) · [G 类写作说明](https://ielts.org/take-a-test/test-types/ielts-general-training-test/ielts-general-training-format-writing) · [官方样题](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) · [官方评分](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail)
+[写作题型与例解](./writing-examples.md) · [A 类写作说明](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing) · [G 类写作说明](https://ielts.org/take-a-test/test-types/ielts-general-training-test/ielts-general-training-format-writing) · [官方样题](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) · [官方评分](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail)

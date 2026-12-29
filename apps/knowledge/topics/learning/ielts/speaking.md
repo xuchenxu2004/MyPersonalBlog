@@ -1,8 +1,8 @@
 ---
 title: "雅思口语｜把一次经历讲清楚，再应对追问"
 description: "围绕同一话题练 Part 1 短答、Part 2 个人陈述和 Part 3 讨论，学会用录音检查流利度、用词、语法与发音。"
-order: 50
-tags: [雅思, IELTS, 英语口语]
+order: 140
+tags: [雅思, IELTS, 口语, 方法笔记, 英语口语]
 created: '2026-12-29'
 updated: '2026-12-29'
 publication: published
@@ -12,7 +12,7 @@ publication: published
 
 用“学会一项技能”这个话题录三段音。第一段说自己的习惯，第二段讲清一次经历，第三段解释其他人为什么会遇到相似的问题。每段先脱稿回答，再看示范。
 
-[开始口语练习](/ielts/?skill=speaking) · [返回雅思专题](./index.md)
+[口语样题与资料](./speaking-sources.md) · [雅思资料库](./index.md)
 
 ## 三个部分分别在问什么
 
@@ -84,4 +84,4 @@ publication: published
 
 转写文本可以帮忙看重复词和语法，发音与停顿仍要回听原声。第一次保留原录音，第二次只看关键词重录。隔两天把话题换成“一次教别人做事的经历”，检查同样的问题有没有重现。
 
-[继续口语练习](/ielts/?skill=speaking) · [官方口语结构](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking) · [官方样题](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) · [官方评分](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail)
+[口语题型与例解](./speaking-examples.md) · [官方口语结构](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking) · [官方样题](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) · [官方评分](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail)

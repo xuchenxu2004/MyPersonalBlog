@@ -1,8 +1,8 @@
 ---
 title: "雅思阅读｜如何用证据区分 False 和 Not Given"
 description: "用同一段短文练三种判断，掌握范围词、同义替换、段落标题、信息定位和限词填空的核对方法。"
-order: 30
-tags: [雅思, IELTS, 英语阅读]
+order: 120
+tags: [雅思, IELTS, 阅读, 方法笔记, 英语阅读]
 created: '2026-12-29'
 updated: '2026-12-29'
 publication: published
@@ -12,7 +12,7 @@ publication: published
 
 读到文章说“有些人乘公交”，题目却说“所有人都乘公交”，可以直接判 False 吗？先看文章有没有给出一个明确的例外。**一条反例能推翻“所有人”，只举了几个例子则无法确定其余人的情况。**
 
-[开始阅读练习](/ielts/?skill=reading) · [返回雅思专题](./index.md)
+[阅读样题与资料](./reading-sources.md) · [雅思资料库](./index.md)
 
 ## 同一段话，三个判断
 
@@ -71,4 +71,4 @@ A 类和 G 类均为 60 分钟、40 题。A 类有三篇文章。G 类第一部�
 
 隔两天换一组判断题。把每道 False 的反证和每道 Not Given 缺失的信息写在答案旁，即使答对也检查一次。
 
-[再练一组阅读](/ielts/?skill=reading) · [A 类题型说明](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading) · [G 类题型说明](https://ielts.org/take-a-test/test-types/ielts-general-training-test/ielts-general-training-format-reading) · [官方样题](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) · [官方评分](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail)
+[阅读题型与例解](./reading-examples.md) · [A 类题型说明](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading) · [G 类题型说明](https://ielts.org/take-a-test/test-types/ielts-general-training-test/ielts-general-training-format-reading) · [官方样题](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) · [官方评分](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail)

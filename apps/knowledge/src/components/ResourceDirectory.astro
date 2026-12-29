@@ -1,0 +1,85 @@
+---
+import { readFileSync } from 'node:fs';
+import type { CatalogNode } from '../lib/catalog';
+import KnowledgeIcon from './KnowledgeIcon.astro';
+
+interface Props { node: CatalogNode }
+const { node } = Astro.props;
+// Index the text of published documents only, including subject headings, source names and ISBNs.
+const sections = ['官方样题与配套资料', '书目与评分文件', '题型例解', '方法与语言笔记'];
+const notes = node.children.map(note => {
+  const group = note.tags.includes('官方样题') ? 0 : note.tags.includes('资料索引') ? 1 : note.tags.includes('题型例解') ? 2 : 3;
+  const body = readFileSync(note.relativePath, 'utf8')
+    .replace(/^---[\s\S]*?\n---\s*/, '')
+    .replace(/\]\([^)]*\)/g, ']')
+    .replace(/\s+/g, ' ');
+  return { ...note, group, keywords: [note.title, note.description, ...note.tags, body].join(' ').toLowerCase() };
+});
+---
+<div class="kb-reference not-content" data-resource-directory>
+  <div class="reference-search" hidden>
+    <label>
+      <KnowledgeIcon name="search" />
+      <input type="search" aria-label="检索雅思资料" placeholder="搜题型、场景、册号或关键词" autocomplete="off" />
+    </label>
+    <span role="status" aria-live="polite">{notes.length} 篇</span>
+  </div>
+  <div data-pagefind-ignore>
+    {sections.map((heading, i) => {
+      const entries = notes.filter(note => note.group === i);
+      return entries.length > 0 && <section>
+        <h2>{heading}</h2>
+        <ul>
+          {entries.map(note => <li data-index-text={note.keywords}>
+            <a href={note.url}>
+              <strong>{note.title}</strong>
+              <span>{note.description}</span>
+            </a>
+          </li>)}
+        </ul>
+      </section>;
+    })}
+  </div>
+  <p hidden data-no-result>没有匹配的资料。试试「地图」「范文」「剑桥」或清空搜索框。</p>
+</div>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-resource-directory]')) {
+    const input = root.querySelector('input')!;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-index-text]'));
+    const groups = root.querySelectorAll<HTMLElement>('section');
+    const count = root.querySelector<HTMLElement>('[role="status"]')!;
+    const empty = root.querySelector<HTMLElement>('[data-no-result]')!;
+    function filter() {
+      const tokens = input.value.toLowerCase().trim().split(/\s+/);
+      let visible = 0;
+      for (const row of rows) {
+        row.hidden = !tokens.every(t => row.dataset.indexText!.includes(t));
+        if (!row.hidden) visible++;
+      }
+      for (const group of groups) group.hidden = !group.querySelector('li:not([hidden])');
+      count.textContent = visible + ' 篇';
+      empty.hidden = visible !== 0;
+    }
+    input.addEventListener('input', filter);
+    root.querySelector<HTMLElement>('.reference-search')!.hidden = false;
+    filter();
+  }
+</script>
+<style>
+  .kb-reference { margin-top:1.4rem; font-size:var(--kb-reader-size); line-height:1.6; }
+  .kb-reference [hidden] { display:none !important }
+  .reference-search,.reference-search label { display:flex;align-items:center;gap:.65em;color:var(--sl-color-gray-2) }
+  .reference-search label { border:1px solid var(--kb-line);padding:.65em .85em;border-radius:.55em;flex:1;min-width:0;background:var(--kb-card) }
+  .reference-search label:focus-within { outline:2px solid var(--kb-accent);outline-offset:2px }
+  .reference-search input { background:none;font:inherit;color:var(--sl-color-white);border:none;width:100%;min-width:0;outline:none }
+  .reference-search span { font-size:.88em;white-space:nowrap }
+  section { margin-block:1.7em }
+  h2 { margin:0;font-size:1.18em;font-weight:650;color:var(--sl-color-white) }
+  ul { list-style:none;padding:0;margin:.55em 0 0 }
+  li { margin:0;border-top:1px solid var(--kb-line) }
+  a { display:block;padding:.82em 0;text-decoration:none }
+  a strong { color:var(--kb-accent);font-size:1.04em;font-weight:600 }
+  a:hover strong,a:focus-visible strong { text-decoration:underline;text-underline-offset:.22em }
+  a span { display:block;margin-top:.22em;color:var(--sl-color-gray-2);font-size:.91em }
+  @media (max-width:480px){.reference-search label{padding:.6em}.reference-search input{font-size:16px}.reference-search span{font-size:14px}}
+</style>

@@ -1,8 +1,8 @@
 ---
 title: "雅思总分怎么算，前两周怎么练"
 description: "区分总分、单项要求和原始正确数，按 14 天计划完成四科摸底、纠错与换题复测。"
-order: 10
-tags: [雅思, IELTS, 学习计划]
+order: 160
+tags: [雅思, IELTS, 方法笔记, 学习计划]
 created: '2026-12-29'
 updated: '2026-12-29'
 publication: published
@@ -12,7 +12,7 @@ publication: published
 
 先写下**考试类别、目标总分、各单项最低要求**。如果接收成绩的机构对写作另有要求，就给写作单列一行。总分相同的两份成绩，可能只有一份符合要求。
 
-[进入雅思练习室](/ielts/) · [返回专题](./index.md)
+[雅思资料库](./index.md) · [评分标准与分档原文](./criteria.md)
 
 ## 先选对练习材料
 
@@ -79,4 +79,4 @@ publication: published
 | --- | --- | --- | --- |
 | 阅读 B 组第 4 题 | 选 False，答案为 Not Given | 文中只说项目启动，没交代谁出资 | 新题答对，并指出缺少的主体信息 |
 
-[开始第一组听力](/ielts/?skill=listening) · [查看四科官方样题](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) · [核对评分规则](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail)
+[听力样题和原文](./listening-sources.md) · [查看四科官方样题](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) · [核对评分规则](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail)

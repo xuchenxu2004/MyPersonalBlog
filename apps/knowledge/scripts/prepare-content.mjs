@@ -40,7 +40,7 @@ const staging = mkdtempSync(join(outputParent, '.generated-docs-'));
 try {
   writeFileSync(join(staging, ownership), 'Generated from apps/knowledge/topics; edit source Markdown instead.\n');
   // These are navigation pages, never individual knowledge documents or search hits.
-  for (const relative of ['index.md', 'posts/index.md', 'categories/index.md', 'archives/index.md', 'tags/index.md', 'search/index.md', 'about/index.md', 'reading/index.md', 'ielts/index.md']) {
+  for (const relative of ['index.md', 'posts/index.md', 'categories/index.md', 'archives/index.md', 'tags/index.md', 'search/index.md', 'about/index.md', 'reading/index.md']) {
     const page = matter(readFileSync(join(root, relative), 'utf8'));
     writeDoc(staging, relative, {
       title: page.data.title,

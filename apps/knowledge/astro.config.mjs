@@ -41,6 +41,6 @@ export default defineConfig({
     social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/xuchenxu2004' }],
     lastUpdated: false,
     ...resolveKnowledgeTheme(process.env.KNOWLEDGE_THEME || 'nova'),
-    sidebar: [{ label: '知识首页', link: '/' }, { label: '全部文档', link: '/posts/' }, { label: '雅思练习室', link: '/ielts/' }, { label: '知识分类', link: '/categories/' }, ...publicCatalog().map(sidebarFor), { label: '站点索引', items: [...sectionLinks.filter(item => ['/archives/', '/tags/', '/about/'].includes(item.link)), { label: '全文搜索', link: '/search/' }, { label: '我的阅读', link: '/reading/' }, { label: '维护指南', link: '/guide/' }] }, { label: '其他站点', items: portals }],
+    sidebar: [{ label: '知识首页', link: '/' }, { label: '全部文档', link: '/posts/' }, { label: '知识分类', link: '/categories/' }, ...publicCatalog().map(sidebarFor), { label: '站点索引', items: [...sectionLinks.filter(item => ['/archives/', '/tags/', '/about/'].includes(item.link)), { label: '全文搜索', link: '/search/' }, { label: '我的阅读', link: '/reading/' }, { label: '维护指南', link: '/guide/' }] }, { label: '其他站点', items: portals }],
   })],
 });

@@ -1,8 +1,8 @@
 ---
 title: "雅思听力｜抓住改口、同义替换与定位词"
 description: "用一段改期对话练时间与地点填空，再按四类场景拆解听辨、定位、选择和拼写错误。"
-order: 20
-tags: [雅思, IELTS, 英语听力]
+order: 110
+tags: [雅思, IELTS, 听力, 方法笔记, 英语听力]
 created: '2026-12-29'
 updated: '2026-12-29'
 publication: published
@@ -12,7 +12,7 @@ publication: published
 
 同一段话里听见两个时间，先别急着选后一个。看清题目问的是原定时间、实际开始时间，还是到场时间。**先给数字配上事件，再填答案。**
 
-[开始听力练习](/ielts/?skill=listening) · [返回雅思专题](./index.md)
+[听力样题与资料](./listening-sources.md) · [雅思资料库](./index.md)
 
 ## 先试一段改期通知
 
@@ -73,4 +73,4 @@ We'd planned to run the workshop at two this afternoon, but the tutor's train ha
 
 打开[官方听力样题、答案与文字稿](https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test)，先完成 Sample task，再看 Answer Key，最后打开 Recording Transcript。文字稿只用于复盘。完整套题保留答对题数，参考[四科评分说明](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail)了解对应分数。
 
-[听力题型与考试结构](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening) · [再练一组听力](/ielts/?skill=listening) · [把复测放进两周计划](./plan.md)
+[听力题型与考试结构](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening) · [听力题型与例解](./listening-examples.md) · [把复测放进两周计划](./plan.md)
