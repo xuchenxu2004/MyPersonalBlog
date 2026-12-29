@@ -135,7 +135,7 @@ export const siteConfig: SiteConfig = {
 		},
 
 		waves: {
-			enable: true,
+			enable: false,
 			performanceMode: false,
 			mobileDisable: false,
 			switchable: true,
@@ -157,7 +157,7 @@ export const siteConfig: SiteConfig = {
 
 			subtitle: ["记录生活，也记录思考。"],
 			typewriter: {
-				enable: true, // 启用副标题打字机效果
+				enable: false, // 启用副标题打字机效果
 
 				speed: 100, // 打字速度（毫秒）
 				deleteSpeed: 50, // 删除速度（毫秒）
@@ -201,7 +201,7 @@ export const siteConfig: SiteConfig = {
 	},
 	// 卡片样式配置
 	card: {
-		border: true, // 开启卡片边框和微阴影，让卡片更有立体感
+		border: false, // 开启卡片边框和微阴影，让卡片更有立体感
 		followTheme: false, // 卡片背景跟随主题色相
 	},
 	// 图片优化配置

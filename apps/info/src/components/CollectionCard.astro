@@ -1,10 +1,12 @@
 ---
 import type { getCollections } from '../lib/resources';
-interface Props { collection: ReturnType<typeof getCollections>[number] }
-const { collection: c } = Astro.props;
+interface Props { collection: ReturnType<typeof getCollections>[number]; level?: 'h2' | 'h3' }
+const { collection: c, level: Heading = 'h2' } = Astro.props;
 ---
 <a href={`/collections/${c.id}/`} class="collection-card">
-  <span class="collection-icon" aria-hidden="true">{c.symbol}</span>
-  <div><h3>{c.title}</h3><p>{c.description}</p><span class="collection-count">{c.resources.length} 条资源</span></div>
-  <span class="collection-arrow" aria-hidden="true">→</span>
+  <div>
+    <Heading>{c.title}</Heading>
+    <p>{c.description}</p>
+  </div>
+  <span>{c.resources.length} 条 <span aria-hidden="true">→</span></span>
 </a>

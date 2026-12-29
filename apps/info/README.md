@@ -38,18 +38,20 @@ pnpm preview   # http://127.0.0.1:4176
 )
 ```
 
+使用页眉的「站点」菜单前往其他站点，按 Esc 关闭菜单。首页和目录页可用 Cmd + K 或 Ctrl + K 聚焦搜索框。目录的筛选条件保存在网址里，列表和卡片的显示偏好保存在本机浏览器。
+
 ## 收录与发布
 
 1. 复制[收件箱模板](../../templates/inbox-entry.md)到 `private-inbox/` 保存私人资料。确认可公开后，再将精选内容写入 `src/content/resources/` 下的 Markdown 文件。发布状态只控制页面展示，私人内容必须留在应用目录之外。
 2. 填写 `title`、`description`、`url`、`category`、`tags`、`added` 和 `published`。来源限 HTTP 或 HTTPS。发布台默认新建草稿，可在「文章管理」中编辑或归档。
 3. 只有 `published: true` 且 `publication` 缺省或为 `published` 的条目才会生成详情页，并进入搜索、统计、专题和收录归档。
-4. `src/categories.json` 决定固定类别及顺序，公开资源使用的其他类别会追加到筛选项。发布台也可新增类别。详见[内容分类与命名规范](../../CONTENT-TAXONOMY.md)。
+4. `src/categories.json` 决定固定类别及顺序，公开资源使用的其他类别会追加到筛选项。首页和目录只展示已有公开资源的分类，空专题仍保留原网址。发布台也可新增类别。详见[内容分类与命名规范](../../CONTENT-TAXONOMY.md)。
 
 ## 页面与主题
 
 | 路由 | 用途 |
 | --- | --- |
-| `/` | 全局搜索、资源分类、有内容的专题和最近六条资源 |
+| `/` | 全局搜索、最近六条资源、有内容的专题和分类 |
 | `/resources/` | 紧凑列表或卡片视图，可组合筛选分类、标签和关键词 |
 | `/resources/<id>/` | 资源摘要、原始来源、标签和相关资源 |
 | `/collections/` | 专题合集总览 |

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="478" viewBox="0 0 840 478" fill="#1b3534" font-family="system-ui,PingFang SC,Microsoft YaHei,sans-serif">
+  <title>把常用的章节放到读者打开文章就能看到的地方</title>
+  <rect width="840" height="478" rx="16" fill="#edf2f0"/>
+  <g font-size="24" font-weight="600"><text x="42" y="53">顺着长文找</text><text x="448" y="53" fill="#146657">从页首直达</text></g>
+  <g id="sheet"><rect x="36" y="80" width="362" height="368" rx="14" fill="#fff" stroke="#cedbd7"/>
+    <text x="60" y="118" font-size="18" fill="#566a67">工业生存指南　/　工程设计</text>
+    <text x="60" y="162" font-size="26" font-weight="700">附魔工业车间</text>
+  </g>
+  <use href="#sheet" x="406"/>
+  <g font-size="21">
+    <text x="60" y="208">适用版本与准备工作</text>
+    <path d="M60 231H365 M60 250H290 M60 325H350 M60 344H262" stroke="#dce5e2" stroke-width="10"/>
+    <text x="60" y="301">01　产线原理</text>
+    <text x="60" y="390">02　开工材料清单</text>
+    <text x="60" y="426" fill="#596c69" font-size="18">继续下滑查找施工图 ↓</text>
+    <rect x="459" y="189" width="328" height="107" rx="7" fill="#e6f4ef"/>
+    <g fill="#105e50" font-weight="600">
+      <text x="472" y="228">备齐材料</text><text x="623" y="228">看分层施工图</text>
+      <text x="472" y="273">实际附魔</text><text x="623" y="273">排查故障</text>
+    </g>
+    <path d="M623 236H749V310Q749 322 737 322H485V342" stroke="#186c5e" stroke-width="2.5" fill="none"/>
+    <path d="M477 338L485 348L493 338Z" fill="#186c5e"/>
+    <text x="469" y="382" font-weight="700">03　设备摆放与分层施工图</text>
+    <path d="M469 410H770 M469 429H688" stroke="#dce5e2" stroke-width="10"/>
+  </g>
+</svg>

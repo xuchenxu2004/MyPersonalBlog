@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="308" viewBox="0 0 840 308" fill="#1b3534" font-family="system-ui,PingFang SC,Microsoft YaHei,sans-serif">
+  <title>目录只保留一组编号，当前项由字重、底色和位置共同标记</title>
+  <rect width="840" height="308" rx="16" fill="#edf2f0"/>
+  <g font-size="24" font-weight="600"><text x="42" y="52">重复编号</text><text x="448" y="52" fill="#146657">当前章节清晰可见</text></g>
+  <rect x="36" y="78" width="362" height="198" rx="12" fill="#fff"/>
+  <rect x="442" y="78" width="362" height="198" rx="12" fill="#fff"/>
+  <rect x="457" y="150" width="332" height="54" rx="7" fill="#e6f4ef"/>
+  <g fill="#dfecf7"><circle cx="76" cy="122" r="17"/><circle cx="76" cy="177" r="17"/><circle cx="76" cy="232" r="17"/></g>
+  <g font-size="19" fill="#305a7d" text-anchor="middle"><text x="76" y="129">3</text><text x="76" y="184">4</text><text x="76" y="239">5</text></g>
+  <g font-size="22" fill="#455957">
+    <text x="110" y="129">03　上传到云主机</text><text x="110" y="184">04　安装 Java 和 Forge</text><text x="110" y="239">05　配置世界</text>
+    <text x="479" y="129">03　上传到云主机</text><text x="479" y="184" font-weight="700" fill="#105e50">04　安装 Java 和 Forge</text><text x="479" y="239">05　配置世界</text>
+  </g>
+</svg>

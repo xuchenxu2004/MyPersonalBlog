@@ -10,11 +10,10 @@ const notes = [...source].sort((a,b) => dateFor(b).localeCompare(dateFor(a)) || 
 const groups = catalog.map(root => ({root, nodes:flatten([root]).filter(n=>n.kind==='topic')}));
 ---
 <div class="kb-home kb-library not-content" data-kb-library>
-  {!scoped && !omitTags && <p class="kb-page-description">按主题、标签或关键词筛选全部公开笔记。</p>}
   <section aria-label="知识文档">
     <div class="kb-library-controls" data-kb-controls hidden>
-      <label class="kb-library-search">筛选文档<input type="search" data-kb-query placeholder="标题、摘要、主题或标签" autocomplete="off"/></label>
-      <label hidden={scoped}>主题 / 子主题<select data-kb-topic><option value="">全部主题</option>{groups.map(({root,nodes})=><optgroup label={root.title}>{nodes.map(topic=><option value={topic.url}>{topic===root?'全部 '+root.title:trailFor(topic.url).slice(1).map(t=>t.title).join(' / ')}（{topic.articleCount}）</option>)}</optgroup>)}</select></label>
+      <label class="kb-library-search"><span class="kb-visually-hidden">筛选文档</span><input type="search" data-kb-query placeholder="按标题、摘要、主题或标签筛选" autocomplete="off"/></label>
+      <label hidden={scoped}>主题<select data-kb-topic><option value="">全部主题</option>{groups.map(({root,nodes})=><optgroup label={root.title}>{nodes.map(topic=><option value={topic.url}>{topic===root?'全部 '+root.title:trailFor(topic.url).slice(1).map(t=>t.title).join(' / ')}（{topic.articleCount}）</option>)}</optgroup>)}</select></label>
       <label hidden={omitTags}>标签<select data-kb-tag><option value="">全部标签</option>{tags.map(tag => <option value={tag}>{tag}</option>)}</select></label>
       <label>排序<select data-kb-sort><option value="recent">最近更新</option><option value="oldest">最早更新</option><option value="title">标题</option></select></label>
     </div>

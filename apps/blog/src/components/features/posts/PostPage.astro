@@ -21,15 +21,7 @@ const initialLayoutClass = defaultLayout === "grid" ? "grid-mode" : "list-mode";
 	data-default-layout={defaultLayout}
 	data-both-sidebars={hasRightSidebars}
 >
-	{
-		page.data.map((entry, index) => (
-			<PostCard
-				entry={entry}
-				class:list="onload-animation"
-				style={`--i: ${index}; --interval: 50ms;`}
-			/>
-		))
-	}
+	{page.data.map((entry) => <PostCard entry={entry} />)}
 </div>
 
 <script>
@@ -197,59 +189,19 @@ const initialLayoutClass = defaultLayout === "grid" ? "grid-mode" : "list-mode";
 	}
 
 	#post-list-container.list-mode {
-		@apply flex flex-col gap-4;
+		@apply flex flex-col;
+		gap: 0;
+		overflow: hidden;
 	}
 
 	#post-list-container.grid-mode {
 		@apply grid grid-cols-1 md:grid-cols-2 gap-6;
 	}
 
-	#post-list-container > :global(*) {
-		content-visibility: auto;
-		contain-intrinsic-size: 200px;
-		transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-		opacity: 0;
-		animation: fadeInSlide 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-		animation-delay: calc(
-			var(--content-delay) + var(--i) * var(--interval)
-		);
+	#post-list-container.list-mode > :global(article) {
+		border-radius: 0;
 	}
-
-	#post-list-container.grid-mode > :global(*) {
-		animation-name: fadeInScale;
-	}
-
-	#post-list-container.layout-switching {
-		opacity: 0.95;
-	}
-
-	#post-list-container.layout-switching > :global(*) {
-		animation-delay: calc(var(--i) * 50ms);
-	}
-
-	#post-list-container.layout-switching > :global(*) {
-		transform: scale(0.98);
-	}
-
-	@keyframes fadeInScale {
-		from {
-			opacity: 0;
-			transform: scale(0.95);
-		}
-		to {
-			opacity: 1;
-			transform: scale(1);
-		}
-	}
-
-	@keyframes fadeInSlide {
-		from {
-			opacity: 0;
-			transform: translateX(-10px);
-		}
-		to {
-			opacity: 1;
-			transform: translateX(0);
-		}
+	#post-list-container.list-mode > :global(article + article) {
+		border-top: 1px solid var(--line-divider);
 	}
 </style>

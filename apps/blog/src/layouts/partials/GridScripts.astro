@@ -141,7 +141,7 @@ const {
 			}
 
 			bannerWrapper?.classList.remove("mobile-hide-banner");
-			mainContent.style.setProperty("top", `${BANNER_HEIGHT}vh`, "important");
+			mainContent.style.removeProperty("top");
 			return;
 		}
 

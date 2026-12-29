@@ -485,3 +485,30 @@ describe("Page layout variant regressions", () => {
 		);
 	});
 });
+
+describe("Reading header and section navigation", () => {
+	it("renders one semantic title from the entry on both article routes", async () => {
+		for (const route of ["posts/[...slug].astro", "[...permalink].astro"]) {
+			const source = await readFile(
+				new URL(`../src/pages/${route}`, import.meta.url), "utf8",
+			);
+			assert.equal(source.match(/<h1\b/g)?.length, 1);
+			assert.match(source, /<h1\b[^>]*data-pagefind-meta="title"[^>]*>\s*\{entry\.data\.title\}/);
+			assert.equal(source.match(/<PostMeta\b/g)?.length, 1);
+		}
+	});
+
+	it("uses the original number once and preserves versions and dates", async () => {
+		const { sectionNumber } = await import(
+			"../src/components/features/toc/utils/section-number.ts"
+		);
+		assert.deepEqual(sectionNumber("04 安装 Java 和 Forge", "4"), {
+			badge: "04",
+			text: "安装 Java 和 Forge",
+		});
+		assert.deepEqual(sectionNumber("2、配置世界", "7"), { badge: "2", text: "配置世界" });
+		for (const text of ["1.19.2 更新", "2026 年的日志", "故障速查"]) {
+			assert.deepEqual(sectionNumber(text, "8"), { badge: "8", text });
+		}
+	});
+});

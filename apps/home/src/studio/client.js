@@ -334,6 +334,7 @@ async function preview() {
   $('slug').value = input.slug;
   const plan = await api('preview', input);
   snapshot = { input, proof: plan.proof, head: plan.head, reviewed: true };
+  $('publish').textContent = '发布到' + labels[kind];
   $('operation').textContent = (editing ? '更新' : '新增') + ' · ' + labels[kind] + ' · ' + plan.images.length + ' 张配图';
   $('path').textContent = plan.path;
   $('warnings').replaceChildren(...plan.warnings.map(text => element('li', text)));
@@ -354,6 +355,7 @@ review.onclose = () => { snapshot = null; };
 review.oncancel = library.oncancel = event => { if (busy) event.preventDefault(); };
 $('publish').onclick = async () => {
   if (busy || !snapshot) return;
+  const actionLabel = $('publish').textContent;
   $('publish').textContent = '正在提交…';
   await run('正在提交…', async () => {
     const result = await api('publish', snapshot);
@@ -372,7 +374,7 @@ $('publish').onclick = async () => {
     catalog.articles = catalog.articles.filter(item => item.path !== publishedPath);
     catalog.articles.unshift({ path: publishedPath, title: $('title').value, kind: $('kind').value, publication: 'published' });
   }, 'publish-error');
-  $('publish').textContent = '一键发布';
+  $('publish').textContent = actionLabel;
 };
 
 function init() {

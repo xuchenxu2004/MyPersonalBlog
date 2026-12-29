@@ -3,31 +3,52 @@
  * 包含 Banner 文本、轮播图、水波纹效果和响应式布局样式
  */
 
-/* ==========================================================================
-   Banner 文本样式
-   ========================================================================== */
-.banner-title {
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
-  animation: fadeInUp 1s ease-out;
-  font-weight: bold;
+/* The masthead and content share one edge across breakpoints and Swup visits. */
+body.enable-banner:not(.fullscreen-banner) {
+  --story-top: 5.5rem;
+  --banner-height-extend: 0px;
 }
-
-.banner-subtitle {
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
-  animation: fadeInUp 1s ease-out 0.3s both;
-  min-height: 1.5em;
-  line-height: 1.2;
+html[data-layout-variant="home"] body.enable-banner:not(.fullscreen-banner) {
+  --cover-height: clamp(15rem, 34svh, 24rem);
+  --story-top: calc(var(--cover-height) + clamp(1rem, 2.5vw, 2rem));
 }
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+body.enable-banner:not(.fullscreen-banner) > .absolute.w-full.z-30 {
+  top: var(--story-top) !important;
+}
+body.enable-banner:not(.fullscreen-banner) #top-row {
+  height: 4.5rem;
+}
+body.enable-banner:not(.fullscreen-banner) #banner-wrapper {
+  height: var(--cover-height);
+  top: 0 !important;
+  transform: none;
+}
+body.enable-banner:not(.fullscreen-banner) #banner {
+  height: 100%;
+}
+html:not([data-layout-variant="home"]) body.enable-banner:not(.fullscreen-banner) #banner-wrapper,
+html:not([data-layout-variant="home"]) .top-gradient-highlight {
+  display: none !important;
+}
+#banner-wrapper .banner-text-overlay {
+  padding: 4.5rem 1rem 0;
+  text-align: center;
+  background: linear-gradient(transparent 10%, rgb(15 29 36 / 42%) 65%, rgb(15 29 36 / 20%));
+}
+#banner-wrapper .banner-title {
+  font-size: clamp(1.65rem, 6.75vw, 3rem);
+  letter-spacing: 0.035em;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 32%);
+  font-weight: 650;
+  line-height: 1.24;
+}
+#banner-wrapper .banner-subtitle {
+  font-size: clamp(1rem, 1.55vw, 1.15rem);
+  margin-top: 0.65rem;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 45%);
+}
+@media (width < 768px) {
+  #banner-wrapper .banner-text-overlay > div { width: 100%; }
 }
 
 /* ==========================================================================
@@ -65,13 +86,6 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
   border-radius: var(--radius-large);
   padding: 0.5rem;
   box-shadow: var(--shadow-lg);
-}
-
-/* 桌面端 Banner 模式下的主内容区域位置 */
-@media (width >= 1280px) {
-  body.enable-banner .absolute.w-full.z-30 {
-    top: 35vh !important;
-  }
 }
 
 /* ==========================================================================
@@ -115,172 +129,7 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
   }
 }
 
-/* ==========================================================================
-   移动端横幅优化 - 小屏手机 (320px - 479px)
-   ========================================================================== */
-@media (width < 480px) {
-  /* Banner wrapper 高度优化 */
-  body.enable-banner #banner-wrapper:not(.mobile-hide-banner) {
-    height: max(70vh, 450px) !important;
-    min-height: 450px;
-    max-height: none;
-    top: 0 !important;
-  }
-
-  /* 主内容区域位置调整 */
-  body.enable-banner .absolute.w-full.z-30:not(.mobile-main-no-banner) {
-    top: max(70vh, 450px) !important;
-    min-height: calc(100vh - max(70vh, 450px)) !important;
-  }
-
-  /* 横幅文本覆盖层优化 */
-  .banner-text-overlay {
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 1rem !important;
-    text-align: center !important;
-  }
-
-  /* 文本容器优化 */
-  .banner-text-overlay > div {
-    margin-bottom: 0 !important;
-    width: 95% !important;
-    text-align: center !important;
-  }
-
-  /* 标题字体优化 */
-  .banner-title {
-    font-size: 3.2rem !important;
-    line-height: 1.1 !important;
-    margin-bottom: 0.5rem !important;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8) !important;
-  }
-
-  /* 副标题字体优化 */
-  .banner-subtitle {
-    font-size: 1rem !important;
-    line-height: 1.3 !important;
-    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.7) !important;
-  }
-
-  /* 波浪效果高度调整 */
-  .waves {
-    height: 8vh !important;
-    min-height: 60px !important;
-    max-height: 80px !important;
-  }
-}
-
-/* ==========================================================================
-   移动端横幅优化 - 大屏手机 (480px - 767px)
-   ========================================================================== */
-@media (480px <= width < 768px) {
-  /* Banner wrapper 高度优化 */
-  body.enable-banner #banner-wrapper:not(.mobile-hide-banner) {
-    height: max(75vh, 500px) !important;
-    min-height: 500px;
-    max-height: none;
-    top: 0 !important;
-  }
-
-  /* 主内容区域位置调整 */
-  body.enable-banner .absolute.w-full.z-30:not(.mobile-main-no-banner) {
-    top: max(75vh, 500px) !important;
-    min-height: calc(100vh - max(75vh, 500px)) !important;
-  }
-
-  /* 横幅文本覆盖层优化 */
-  .banner-text-overlay {
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 1.5rem !important;
-    text-align: center !important;
-  }
-
-  /* 文本容器优化 */
-  .banner-text-overlay > div {
-    margin-bottom: 0 !important;
-    width: 90% !important;
-    text-align: center !important;
-  }
-
-  /* 标题字体优化 */
-  .banner-title {
-    font-size: 3.8rem !important;
-    line-height: 1.1 !important;
-    margin-bottom: 0.75rem !important;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8) !important;
-  }
-
-  /* 副标题字体优化 */
-  .banner-subtitle {
-    font-size: 1.125rem !important;
-    line-height: 1.4 !important;
-    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.7) !important;
-  }
-
-  /* 波浪效果高度调整 */
-  .waves {
-    height: 10vh !important;
-    min-height: 70px !important;
-    max-height: 100px !important;
-  }
-}
-
-/* ==========================================================================
-   平板设备横幅优化 (768px - 1279px)
-   ========================================================================== */
 @media (768px <= width < 1280px) {
-  /* Banner wrapper 高度优化 */
-  body.enable-banner #banner-wrapper:not(.mobile-hide-banner) {
-    height: max(70vh, 500px) !important;
-    min-height: 500px;
-    top: 0 !important;
-  }
-
-  /* 主内容区域位置调整 */
-  body.enable-banner .absolute.w-full.z-30:not(.mobile-main-no-banner) {
-    top: max(70vh, 500px) !important;
-    min-height: calc(100vh - max(70vh, 500px)) !important;
-  }
-
-  /* 横幅文本覆盖层优化 */
-  .banner-text-overlay {
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 2rem !important;
-    text-align: center !important;
-  }
-
-  /* 文本容器优化 */
-  .banner-text-overlay > div {
-    margin-bottom: 0 !important;
-    width: 85% !important;
-    text-align: center !important;
-  }
-
-  /* 标题字体优化 */
-  .banner-title {
-    font-size: 4rem !important;
-    line-height: 1.1 !important;
-    margin-bottom: 1rem !important;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8) !important;
-  }
-
-  /* 副标题字体优化 */
-  .banner-subtitle {
-    font-size: 1.5rem !important;
-    line-height: 1.4 !important;
-    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.7) !important;
-  }
-
-  /* 波浪效果高度调整 */
-  .waves {
-    height: 12vh !important;
-    min-height: 80px !important;
-    max-height: 120px !important;
-  }
-
   /* 修复双侧边栏模式在平板端的布局问题 */
   .mobile-both-sidebar {
     padding-left: 1rem !important;
@@ -317,31 +166,6 @@ body.wallpaper-transparent #toc-inner-wrapper:has(table-of-contents[data-loaded=
 
 #banner-carousel {
   overflow: hidden !important;
-}
-
-/* ==========================================================================
-   桌面端样式 (1280px+)
-   ========================================================================== */
-@media (width >= 1280px) {
-  .banner-text-overlay {
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 2rem !important;
-    text-align: center !important;
-  }
-
-  .banner-text-overlay > div {
-    margin-bottom: 0 !important;
-    width: 75% !important;
-    text-align: center !important;
-  }
-
-  /* 桌面端波浪效果恢复默认 */
-  .waves {
-    height: 15vh !important;
-    min-height: 80px !important;
-    max-height: 150px !important;
-  }
 }
 
 /* ==========================================================================
@@ -474,16 +298,12 @@ html.is-page-transitioning #header-waves {
       opacity 0.2s ease-in !important;
   }
 
-  /* 手机端非首页时主内容区域从顶部开始 */
-  .absolute.w-full.z-30 {
-    transition: top 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s;
-    will-change: top;
-  }
+
 
   .absolute.w-full.z-30.mobile-main-no-banner {
     top: 5.5rem !important;
     min-height: calc(100vh - 5.5rem) !important;
-    transition: top 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s !important;
+
   }
 }
 
@@ -677,61 +497,6 @@ html.is-page-transitioning #header-waves {
 }
 
 /* ==========================================================================
-   移动端横屏优化
-   ========================================================================== */
-@media (width < 1280px) and (orientation: landscape) {
-  #banner-wrapper:not(.mobile-hide-banner) {
-    top: 0 !important;
-    height: 60vh !important;
-  }
-
-  /* 主内容区域位置调整 */
-  .absolute.w-full.z-30:not(.mobile-main-no-banner) {
-    top: 60vh !important;
-    min-height: calc(100vh - 60vh) !important;
-  }
-
-  .banner-container {
-    height: 60vh;
-    min-height: 300px;
-  }
-
-  .banner-text-overlay {
-    padding: 1rem 1.5rem;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-  }
-
-  .banner-title {
-    font-size: 2.2rem !important;
-    line-height: 1.3;
-  }
-
-  .banner-subtitle {
-    font-size: 0.9rem;
-    margin-top: 0.5rem;
-  }
-}
-
-/* ==========================================================================
-   移动端暗色模式优化
-   ========================================================================== */
-@media (width < 1280px) and (prefers-color-scheme: dark) {
-  .banner-text-overlay {
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 50%, transparent 100%);
-  }
-
-  .banner-title {
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
-  }
-
-  .banner-subtitle {
-    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.7);
-  }
-}
-
-/* ==========================================================================
    水波纹显示优化
    ========================================================================== */
 .waves {
@@ -796,137 +561,6 @@ html.is-page-transitioning #header-waves {
     height: 6vh !important;
     min-height: 50px !important;
     max-height: 70px !important;
-  }
-}
-
-/* ==========================================================================
-   基于屏幕高度的 Banner 优化
-   ========================================================================== */
-/* 极小高度屏幕 (高度 ≤ 500px) */
-@media (max-height: 500px) {
-  #banner-wrapper {
-    height: 85vh !important;
-    min-height: 350px !important;
-  }
-
-  .banner-text-overlay {
-    padding: 1rem !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-  }
-
-  .banner-title {
-    font-size: 2.8rem !important;
-    line-height: 1.1 !important;
-    margin-bottom: 0.5rem !important;
-  }
-
-  .banner-subtitle {
-    font-size: 0.9rem !important;
-    line-height: 1.2 !important;
-  }
-
-  .waves {
-    height: 5vh !important;
-    min-height: 40px !important;
-    max-height: 50px !important;
-  }
-}
-
-/* 小高度屏幕 (高度 501px - 600px) */
-@media (min-height: 501px) and (max-height: 600px) {
-  #banner-wrapper {
-    height: 80vh !important;
-    min-height: 400px !important;
-  }
-
-  .banner-text-overlay {
-    padding: 1.5rem !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-  }
-
-  .banner-title {
-    font-size: 3.2rem !important;
-    line-height: 1.1 !important;
-    margin-bottom: 0.75rem !important;
-  }
-
-  .banner-subtitle {
-    font-size: 1rem !important;
-    line-height: 1.3 !important;
-  }
-
-  .waves {
-    height: 6vh !important;
-    min-height: 50px !important;
-    max-height: 60px !important;
-  }
-}
-
-/* 中等高度屏幕 (高度 601px - 700px) */
-@media (min-height: 601px) and (max-height: 700px) {
-  #banner-wrapper {
-    height: 75vh !important;
-    min-height: 450px !important;
-  }
-
-  .banner-text-overlay {
-    padding: 2rem !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-  }
-
-  .banner-title {
-    font-size: 3.8rem !important;
-    line-height: 1.1 !important;
-    margin-bottom: 1rem !important;
-  }
-
-  .banner-subtitle {
-    font-size: 1.125rem !important;
-    line-height: 1.4 !important;
-  }
-
-  .waves {
-    height: 8vh !important;
-    min-height: 60px !important;
-    max-height: 80px !important;
-  }
-}
-
-/* 横屏模式特殊处理 */
-@media (orientation: landscape) and (max-height: 500px) {
-  #banner-wrapper {
-    height: 90vh !important;
-    min-height: 300px !important;
-  }
-
-  .banner-text-overlay {
-    padding: 1rem 2rem !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-  }
-
-  .banner-title {
-    font-size: 2.8rem !important;
-    line-height: 1.1 !important;
-    margin-bottom: 0.5rem !important;
-  }
-
-  .banner-subtitle {
-    font-size: 1rem !important;
-    line-height: 1.2 !important;
-  }
-
-  .waves {
-    height: 4vh !important;
-    min-height: 30px !important;
-    max-height: 40px !important;
   }
 }
 

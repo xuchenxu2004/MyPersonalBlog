@@ -1,3 +1,3 @@
 // The presentation layer is independent of public resource data.
-// Homepage uses Minted cards; directory uses compact rows in the same palette.
+// Resource lists and cards share a palette across all public pages.
 export const defaultInfoTheme = 'minted' as const;

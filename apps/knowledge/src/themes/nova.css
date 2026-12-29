@@ -1,7 +1,31 @@
-/* Keep Nova's original chrome, typography, palette and light/dark behavior.
-   These tokens adapt only the knowledge-specific cards and controls. */
-:root {
-  --kb-line: var(--sl-color-gray-5);
-  --kb-card: color-mix(in srgb, var(--sl-color-bg) 96%, var(--sl-color-text) 4%);
-  --kb-highlight: color-mix(in srgb, var(--sl-color-bg) 88%, var(--sl-color-text) 12%);
+/* Keep Nova's layout, theme switcher and code syntax colours. */
+:root[data-theme] {
+  --sl-color-black: #171c1c;
+  --sl-color-white: #f0f3ee;
+  --sl-color-text: #d8dfdc;
+  --sl-color-gray-2: #b1bfbb;
+  --sl-color-gray-3: #99aaa6;
+  --sl-color-gray-5: #3d4947;
+  --sl-color-gray-6: #273130;
+  --sl-color-bg-nav: color-mix(in srgb, var(--sl-color-bg) 94%, transparent);
+  --sl-color-hairline: var(--kb-line);
+  --sl-color-hairline-light: var(--kb-line);
+  --sl-color-accent: var(--kb-accent);
+  --sl-color-text-accent: var(--kb-accent);
+  --sl-color-accent-high: var(--kb-accent);
+  --sl-color-accent-low: var(--kb-accent-soft);
+  --kb-line: color-mix(in srgb, var(--sl-color-bg) 85%, var(--sl-color-text));
+  --kb-card: color-mix(in srgb, var(--sl-color-bg) 96%, var(--sl-color-text));
+  --kb-highlight: var(--kb-accent-soft);
+}
+:root[data-theme="light"] {
+  --sl-color-black: #fbfbf8;
+  --sl-color-white: #192d2b;
+  --sl-color-text: #2f3d3b;
+  --sl-color-gray-2: #52625e;
+  --sl-color-gray-3: #606e6b;
+  --sl-color-gray-5: #cdd7d2;
+  --sl-color-gray-6: #ecf0ed;
+  --sl-color-bg-inline-code: #ebf0ed;
+  --sl-color-border-inline-code: #d9e1dd;
 }

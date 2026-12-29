@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import GreetingAvatar from './GreetingAvatar.vue';
 import ThemeControl from './ThemeControl.vue';
 import ThemeCycle from '../themes/pure/ThemeCycle.astro';
 import { copy, site, pagePath, type Locale, type Page } from '../lib/site';
@@ -24,6 +25,7 @@ const links = (Object.keys(t.nav) as (keyof typeof t.nav)[]).map(id => ({
 }));
 ---
   <header class="site-header">
+    {pure && page === 'home' && <GreetingAvatar client:load {lang}/>}
     <a class="wordmark" href={page === 'home' ? homeTop : homeUrl} aria-label={site.name}>{site.name}</a>
     <nav class="main-nav" aria-label={lang === 'zh-CN' ? '主导航' : 'Main navigation'}>
       {links.map(({ id, label, href }) => <a href={href} data-section={id} aria-current={page === 'about' && id === 'about' ? 'page' : undefined}>{label}</a>)}

@@ -26,6 +26,7 @@ const len = page.data.length;
 ---
 
 <MainGridLayout>
+	<h1 class="sr-only">{siteConfig.title} · {siteConfig.subtitle}</h1>
 	{showCategoryBar && <CategoryBar />}
 	<PostPage page={page} />
 	<Pagination

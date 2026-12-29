@@ -17,8 +17,6 @@ import {
 } from "@components/features/posts";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { renderPostContent } from "@utils/content-renderer";
 import { getSortedPosts } from "@utils/content-utils";
@@ -30,7 +28,6 @@ import {
 import { getPostPublicDescription } from "@utils/post-card-content";
 import { resolvePostCoverSource } from "@utils/post-cover-source";
 import { getFileDirFromPath } from "@utils/url-utils";
-import { Icon } from "astro-icon/components";
 import { licenseConfig } from "src/config";
 
 import { permalinkConfig } from "@/config";
@@ -146,63 +143,19 @@ const jsonLd = {
 				{},
 			]}
 		>
-			<!-- word count and reading time -->
-			<div
-				class="flex flex-row text-black/30 dark:text-white/30 gap-5 mb-3 transition onload-animation"
-			>
-				<div class="flex flex-row items-center">
-					<div
-						class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2"
-					>
-						<Icon name="material-symbols:notes-rounded" />
-					</div>
-					<div class="text-sm">
-						{remarkPluginFrontmatter.words}
-						{" " + i18n(I18nKey.wordsCount)}
-					</div>
-				</div>
-				<div class="flex flex-row items-center">
-					<div
-						class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2"
-					>
-						<Icon
-							name="material-symbols:schedule-outline-rounded"
-						/>
-					</div>
-					<div class="text-sm">
-						{remarkPluginFrontmatter.minutes}
-						{
-							" " +
-								i18n(
-									remarkPluginFrontmatter.minutes === 1
-										? I18nKey.minuteCount
-										: I18nKey.minutesCount,
-								)
-						}
-					</div>
-				</div>
-			</div>
-
-			<!-- title -->
-			<div class="relative onload-animation">
-				<div
+			<header class="post-heading">
+				<h1
 					data-pagefind-body
 					data-pagefind-weight="10"
 					data-pagefind-meta="title"
-					class="transition w-full block font-bold mb-3
-                    text-3xl md:text-[2.25rem]/[2.75rem]
-                    text-black/90 dark:text-white/90
-                    md:before:w-1 before:h-5 before:rounded-md before:bg-(--primary)
-                    before:absolute before:top-3 before:-left-4.5"
 				>
 					{entry.data.title}
-				</div>
-			</div>
-
-			<!-- metadata -->
-			<div class="onload-animation">
+				</h1>
 				<PostMeta
-					className="mb-5"
+					words={remarkPluginFrontmatter.words}
+					minutes={remarkPluginFrontmatter.minutes}
+					showWordCount
+					showReadingTime
 					published={entry.data.published}
 					publishedDateOnly={entry.data._publishedDateOnly}
 					updated={entry.data.updated}
@@ -211,14 +164,7 @@ const jsonLd = {
 					category={entry.data.category || undefined}
 					id={entry.id}
 				/>
-				{
-					(!coverSrc ||
-						(coverSrc &&
-							!siteConfig.showCoverInContent)) && (
-						<div class="mt-4 border-(--line-divider) border-dashed border-b mb-5" />
-					)
-				}
-			</div>
+			</header>
 
 			{
 				coverSrc && siteConfig.showCoverInContent && (

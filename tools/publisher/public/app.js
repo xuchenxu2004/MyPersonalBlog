@@ -251,7 +251,9 @@ function updateSave() {
   $('publish-now').disabled=locked||!eligible;
   $('save').disabled=locked||Boolean(plan?.pending);
   $('save').hidden=Boolean(plan?.pending);
-  $('publish-now').textContent=writing && eligible ? '正在处理…' : plan?.pending?'重试推送':'一键发布';
+  const publishLabel = eligible ? '发布到' + kindNames[plan.kind] : '确认发布';
+  $('publish-now').textContent = writing && eligible ? '正在处理…' : plan?.pending ? '重试推送' : publishLabel;
+  $('save').className = eligible ? 'button' : 'button primary';
 }
 function currentPayload(images) {
   return {

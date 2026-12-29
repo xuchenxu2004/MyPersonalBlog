@@ -4,6 +4,8 @@
  * 基于 Firefly 项目的 TOCManager 实现
  */
 
+import { scrollToHeading } from "../components/features/toc/utils/toc-utils";
+import { sectionNumber } from "../components/features/toc/utils/section-number";
 import { JAPANESE_KATAKANA } from "../components/features/toc/utils/japanese-katakana";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
@@ -188,6 +190,9 @@ export class TOCManager {
 			}
 
 			const escapedHeadingText = this.escapeHtmlAttr(headingText);
+			const display = depth === this.minDepth
+				? sectionNumber(headingText, badgeContent)
+				: { text: headingText, badge: badgeContent };
 
 			tocHTML += `
         <a 
@@ -198,9 +203,9 @@ export class TOCManager {
 		  title="${escapedHeadingText}"
         >
 			  <div class="toc-badge ${depth === this.minDepth ? "toc-badge-index" : ""}">
-            ${badgeContent}
+            ${display.badge}
           </div>
-			  <div class="toc-label ${depth <= this.minDepth + 1 ? "toc-label-primary" : "toc-label-secondary"}">${headingText}</div>
+			  <div class="toc-label ${depth <= this.minDepth + 1 ? "toc-label-primary" : "toc-label-secondary"}">${this.escapeHtmlAttr(display.text)}</div>
         </a>
       `;
 		});
@@ -221,66 +226,23 @@ export class TOCManager {
 		this.tocItems = Array.from(tocContent.querySelectorAll("a"));
 	}
 
-	private getVisibleHeadingIds(): string[] {
-		const headings = this.getAllHeadings();
-		const visibleHeadingIds: string[] = [];
-
-		headings.forEach((heading) => {
-			if (heading.id) {
-				const rect = heading.getBoundingClientRect();
-				const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
-
-				if (isVisible) {
-					visibleHeadingIds.push(heading.id);
-				}
-			}
-		});
-
-		if (visibleHeadingIds.length === 0 && headings.length > 0) {
-			let closestHeading: string | null = null;
-			let minDistance = Number.POSITIVE_INFINITY;
-
-			headings.forEach((heading) => {
-				if (heading.id) {
-					const rect = heading.getBoundingClientRect();
-					const distance = Math.abs(rect.top);
-
-					if (distance < minDistance) {
-						minDistance = distance;
-						closestHeading = heading.id;
-					}
-				}
-			});
-
-			if (closestHeading) {
-				visibleHeadingIds.push(closestHeading);
-			}
-		}
-
-		return visibleHeadingIds;
-	}
-
 	public updateActiveState(): void {
-		if (!this.tocItems || this.tocItems.length === 0) {
-			return;
+		if (!this.tocItems.length) return;
+		// Highlight one section at the reading line, even if many short sections
+		// are on screen. Only consider headings present at the configured depth.
+		let current = this.tocItems[0];
+		for (const item of this.tocItems) {
+			const heading = document.getElementById(item.dataset.headingId || "");
+			if (!heading) continue;
+			if (heading.getBoundingClientRect().top > this.scrollOffset + 2) break;
+			current = item;
 		}
-
-		this.tocItems.forEach((item) => {
-			item.classList.remove("visible");
-		});
-
-		const visibleHeadingIds = this.getVisibleHeadingIds();
-
-		const activeItems = this.tocItems.filter((item) => {
-			const headingId = item.dataset.headingId;
-			return headingId && visibleHeadingIds.includes(headingId);
-		});
-
-		activeItems.forEach((item) => {
-			item.classList.add("visible");
-		});
-
-		this.updateActiveIndicator(activeItems);
+		for (const item of this.tocItems) {
+			item.classList.toggle("visible", item === current);
+			if (item === current) item.setAttribute("aria-current", "location");
+			else item.removeAttribute("aria-current");
+		}
+		this.updateActiveIndicator([current]);
 	}
 
 	private updateActiveIndicator(activeItems: HTMLElement[]): void {
@@ -350,7 +312,7 @@ export class TOCManager {
 
 				tocContainer.scrollTo({
 					top: targetScroll,
-					behavior: "smooth",
+					behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
 				});
 			}
 		}, 100);
@@ -362,19 +324,7 @@ export class TOCManager {
 		const id = decodeURIComponent(
 			target.getAttribute("href")?.substring(1) || "",
 		);
-		const targetElement = document.getElementById(id);
-
-		if (targetElement) {
-			const targetTop =
-				targetElement.getBoundingClientRect().top +
-				window.pageYOffset -
-				this.scrollOffset;
-
-			window.scrollTo({
-				top: targetTop,
-				behavior: "smooth",
-			});
-		}
+		scrollToHeading(id, this.scrollOffset);
 	}
 
 	public setupObserver(): void {
@@ -389,8 +339,8 @@ export class TOCManager {
 				this.updateActiveState();
 			},
 			{
-				rootMargin: "0px 0px 0px 0px",
-				threshold: 0,
+				rootMargin: `-${this.scrollOffset + 2}px 0px 0px 0px`,
+				threshold: [0, 1],
 			},
 		);
 

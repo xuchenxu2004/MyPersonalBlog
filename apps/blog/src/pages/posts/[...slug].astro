@@ -11,7 +11,6 @@ import {
 	RelatedPosts,
 	ShareCard,
 } from "@components/features/posts";
-import { ReadingTime, WordCount } from "@components/features/posts/atoms";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -246,44 +245,19 @@ const jsonLd = {
 				{},
 			]}
 		>
-			<!-- word count and reading time -->
-			<div
-				class="flex flex-row text-black/30 dark:text-white/30 gap-5 mb-3 transition onload-animation"
-			>
-				<div class="flex flex-row items-center">
-					<WordCount
-						words={remarkPluginFrontmatter.words}
-						variant="card"
-					/>
-				</div>
-				<div class="flex flex-row items-center">
-					<ReadingTime
-						minutes={remarkPluginFrontmatter.minutes}
-						variant="card"
-					/>
-				</div>
-			</div>
-
-			<!-- title -->
-			<div class="relative onload-animation">
-				<div
+			<header class="post-heading">
+				<h1
 					data-pagefind-body
 					data-pagefind-weight="10"
 					data-pagefind-meta="title"
-					class="transition w-full block font-bold mb-3
-                    text-3xl md:text-[2.25rem]/[2.75rem]
-                    text-black/90 dark:text-white/90
-                    md:before:w-1 before:h-5 before:rounded-md before:bg-(--primary)
-                    before:absolute before:top-3 before:-left-4.5"
 				>
 					{entry.data.title}
-				</div>
-			</div>
-
-			<!-- metadata -->
-			<div class="onload-animation">
+				</h1>
 				<PostMeta
-					className="mb-5"
+					words={remarkPluginFrontmatter.words}
+					minutes={remarkPluginFrontmatter.minutes}
+					showWordCount
+					showReadingTime
 					published={entry.data.published}
 					publishedDateOnly={entry.data._publishedDateOnly}
 					updated={entry.data.updated}
@@ -293,14 +267,7 @@ const jsonLd = {
 					id={entry.id}
 					showEncrypted={isEncrypted}
 				/>
-				{
-					(!coverSrc ||
-						(coverSrc &&
-							!siteConfig.showCoverInContent)) && (
-						<div class="mt-4 border-(--line-divider) border-dashed border-b mb-5" />
-					)
-				}
-			</div>
+			</header>
 
 			<!-- always show cover as long as it has one -->
 

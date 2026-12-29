@@ -1,23 +1,30 @@
 ---
 import { catalog } from '../lib/catalog';
-const symbols: Record<string,string> = {
-  engineering: '</>', learning: '◎', business: '↗', life: '☆',
-  ai: '◈', 'computer-science': '⌘', 'humanities-social-sciences': '◇', languages: '文',
-  'mathematics-statistics': '∑', photography: '◉', 'sports-science': '↗', tools: '⚙︎',
-};
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const topics = catalog.map(topic => ({
+  ...topic,
+  subtopics: topic.children.filter(child => child.kind === 'topic'),
+}));
 ---
-<div class="kb-topic-grid">
-  {catalog.map(topic => {
-    const key = topic.url.split('/').filter(Boolean).at(-1) || '';
-    const subtopics = topic.children.filter(child => child.kind === 'topic');
-    return <article class="kb-topic-card" data-kb-topic-card data-topic-keywords={[topic.title,topic.description,...subtopics.map(s=>s.title)].join(' ')} data-topic-count={topic.articleCount}>
-      <a class="kb-topic-heading" href={topic.url}>
-        <span class="kb-symbol" aria-hidden="true">{symbols[key] || '▱'}</span>
-        <h3>{topic.title}</h3><span aria-hidden="true" class="kb-arrow">›</span>
-      </a>
+<div class={compact ? 'kb-topic-index' : 'kb-topic-grid'}>
+  {topics.map(topic => (
+    compact ? <a href={topic.url}>
+      <strong>{topic.title}</strong>
+      <span class="kb-topic-count">{topic.articleCount} 篇</span>
+      <span class="kb-topic-summary">{topic.description}</span>
+    </a> : <article class="kb-topic-card" data-kb-topic-card
+      data-topic-keywords={[topic.title,topic.description,...topic.subtopics.map(s=>s.title)].join(' ')}
+      data-topic-count={topic.articleCount}>
+      <h2>
+        <a class="kb-topic-heading" href={topic.url}>
+          {topic.title}<span class="kb-topic-count">{topic.articleCount} 篇</span>
+        </a>
+      </h2>
       <p>{topic.description}</p>
-      {subtopics.length > 0 && <ul>{subtopics.map(child => <li><a href={child.url}>{child.title}<span class="kb-subtopic-count" aria-label={child.articleCount+'篇文档'}>{child.articleCount}</span></a></li>)}</ul>}
-      <footer><span>{subtopics.length} 个子主题</span><strong>{topic.articleCount} 篇文档</strong></footer>
-    </article>;
-  })}
+      {topic.subtopics.length > 0 && <ul>{topic.subtopics.map(child => (
+        <li><a href={child.url}>{child.title}<span class="kb-topic-count">{child.articleCount} 篇</span></a></li>
+      ))}</ul>}
+    </article>
+  ))}
 </div>

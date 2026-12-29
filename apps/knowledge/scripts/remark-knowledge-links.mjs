@@ -1,12 +1,32 @@
+import { readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
+import { imageMetadata } from 'astro/assets/utils';
+
+// Public images bypass Astro's image component. Reserve their actual aspect ratio
+// before the browser downloads them, including diagrams used in long articles.
+const media = new URL('../public/media/', import.meta.url);
+async function sizeImage(node) {
+  try {
+    const src = new URL(node.url.slice('/media/'.length), media);
+    if (!src.href.startsWith(media.href)) return;
+    const { width, height } = await imageMetadata(await readFile(src), node.url);
+    node.data ??= {};
+    node.data.hProperties = { width, height, ...node.data.hProperties };
+  } catch {
+    // Keep the original image and alt text. The build audit checks missing files.
+    console.warn('无法预先读取图片尺寸', node.url);
+  }
+}
 /** Preserve the old clean URLs for Markdown-to-Markdown relative links. */
 export function remarkKnowledgeLinks() {
-  return (tree, file) => {
+  return async (tree, file) => {
     const filename = '/' + String(file.path || file.history?.[0] || '').replace(/\\/g, '/').replace(/^\/+/, '');
     const marker = '/src/content/docs/';
     const offset = filename.lastIndexOf(marker);
     const relative = offset < 0 ? '' : filename.slice(offset + marker.length);
+    const images = [];
     function visit(node) {
+      if (node.type === 'image' && node.url.startsWith('/media/')) images.push(sizeImage(node));
       // Render collapsible Markdown without author-supplied HTML or event attributes.
       if (node.type === 'containerDirective' && node.name === 'details') {
         const label = node.children[0];
@@ -26,5 +46,6 @@ export function remarkKnowledgeLinks() {
       if (Array.isArray(node.children)) node.children.forEach(visit);
     }
     visit(tree);
+    await Promise.all(images);
   };
 }

@@ -12,81 +12,63 @@ import {
 	generateTOCItems,
 	getTOCConfig,
 	type PostItem,
-	scrollToHeading as scrollToHeadingUtil,
+	updateActiveHeading as currentHeading,
 	type TOCItem,
 } from "./hooks/useMobileTOC";
+import { scrollToHeading as scrollToHeadingUtil } from "./utils/toc-utils";
 
 let tocItems: TOCItem[] = $state([]);
 let postItems: PostItem[] = $state([]);
 let activeId = $state("");
 let isHomePage = $state(false);
 
-let observer: IntersectionObserver | undefined;
+let panel: HTMLDivElement;
+let trigger: HTMLButtonElement;
+let expanded = $state(false);
 let initializing = false;
 let swupListenersRegistered = $state(false);
 
-const togglePanel = async () => {
-	await panelManager.togglePanel("mobile-toc-panel");
+const updateActiveHeading = () => {
+	if (expanded) activeId = currentHeading(tocItems);
 };
 
-const setPanelVisibility = async (show: boolean): Promise<void> => {
-	await panelManager.togglePanel("mobile-toc-panel", show);
+const closePanel = () => {
+	trigger.focus({ preventScroll: true });
+	void panelManager.closePanel("mobile-toc-panel");
+};
+
+const togglePanel = async () => {
+	if (expanded) return closePanel();
+	init();
+	activeId = currentHeading(tocItems);
+	await panelManager.togglePanel("mobile-toc-panel", true);
+	if (!expanded) return;
+
+	// Keep the article in place while revealing the current row in the menu.
+	const target = panel.querySelector<HTMLElement>("[aria-current], .post-item") ?? panel.querySelector("button");
+	if (!target) return;
+	const gap = target.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+	if (gap < 0 || gap + target.offsetHeight > panel.clientHeight) {
+		panel.scrollTop += gap - (panel.clientHeight - target.offsetHeight) / 2;
+	}
+	target.focus({ preventScroll: true });
+};
+
+const handleKeydown = (event: KeyboardEvent) => {
+	if (expanded && event.key === "Escape") {
+		event.preventDefault();
+		closePanel();
+	}
 };
 
 const scrollToHeading = (id: string) => {
-	setPanelVisibility(false);
+	void panelManager.closePanel("mobile-toc-panel");
 	scrollToHeadingUtil(id);
 };
 
 const navigateToPost = (url: string) => {
-	setPanelVisibility(false);
+	void panelManager.closePanel("mobile-toc-panel");
 	navigateToPage(url);
-};
-
-const updateActiveHeading = () => {
-	const headings = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
-	const scrollTop = window.scrollY;
-	const offset = 100;
-
-	let currentActiveId = "";
-	headings.forEach((heading) => {
-		if (heading.id) {
-			const elementTop = (heading as HTMLElement).offsetTop - offset;
-			if (scrollTop >= elementTop) {
-				currentActiveId = heading.id;
-			}
-		}
-	});
-
-	activeId = currentActiveId;
-};
-
-const setupIntersectionObserver = () => {
-	const headings = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
-
-	if (observer) {
-		observer.disconnect();
-	}
-
-	observer = new IntersectionObserver(
-		(entries) => {
-			entries.forEach((entry) => {
-				if (entry.isIntersecting) {
-					activeId = entry.target.id;
-				}
-			});
-		},
-		{
-			rootMargin: "-80px 0px -80% 0px",
-			threshold: 0,
-		},
-	);
-
-	headings.forEach((heading) => {
-		if (heading.id) {
-			observer?.observe(heading);
-		}
-	});
 };
 
 const setupSwupListeners = () => {
@@ -172,7 +154,6 @@ const init = () => {
 		const config = getTOCConfig();
 		tocItems = generateTOCItems(config);
 		postItems = [];
-		setupIntersectionObserver();
 		updateActiveHeading();
 	}
 
@@ -180,13 +161,21 @@ const init = () => {
 };
 
 onMount(() => {
-	setTimeout(init, 100);
+	// The shared manager can also close this menu via outside clicks or another panel.
+	const observer = new MutationObserver(() => {
+		expanded = !panel.classList.contains("float-panel-closed");
+	});
+	observer.observe(panel, { attributes: true, attributeFilter: ["class"] });
+	window.addEventListener("keydown", handleKeydown);
+	const timer = setTimeout(init, 100);
 	window.addEventListener("scroll", updateActiveHeading, {
 		passive: true,
 	});
 
 	return () => {
-		observer?.disconnect();
+		observer.disconnect();
+		clearTimeout(timer);
+		window.removeEventListener("keydown", handleKeydown);
 		window.removeEventListener("scroll", updateActiveHeading);
 
 		const w = window as unknown as {
@@ -237,7 +226,10 @@ const getActivePadding = (level: number): string => {
 
 <button
 	onclick={togglePanel}
-	aria-label="Table of Contents"
+	bind:this={trigger}
+	aria-label={i18n(isHomePage ? I18nKey.postList : I18nKey.tableOfContents)}
+	aria-expanded={expanded}
+	aria-controls="mobile-toc-panel"
 	id="mobile-toc-switch"
 	class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90 lg:hidden! theme-switch-btn"
 >
@@ -245,6 +237,8 @@ const getActivePadding = (level: number): string => {
 </button>
 
 <div
+	bind:this={panel}
+	inert={!expanded}
 	id="mobile-toc-panel"
 	class="float-panel float-panel-closed mobile-toc-panel absolute md:w-[20rem] w-[calc(100vw-2rem)] top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-4"
 >
@@ -256,8 +250,8 @@ const getActivePadding = (level: number): string => {
 		</h3>
 		<button
 			onclick={togglePanel}
-			aria-label="Close TOC"
-			class="btn-plain rounded-lg h-8 w-8 active:scale-90 theme-switch-btn"
+			aria-label={i18n(I18nKey.announcementClose)}
+			class="btn-plain rounded-lg h-11 w-11 active:scale-90 theme-switch-btn"
 		>
 			<Icon icon="material-symbols:close" class="text-[1rem]" />
 		</button>
@@ -302,6 +296,7 @@ const getActivePadding = (level: number): string => {
 				<button
 					onclick={() => scrollToHeading(item.id)}
 					class="toc-item level-{item.level}"
+					aria-current={activeId === item.id ? "location" : undefined}
 					class:active={activeId === item.id}
 					style="padding-left: {activeId === item.id
 						? getActivePadding(item.level)
@@ -324,6 +319,8 @@ const getActivePadding = (level: number): string => {
 <style>
 	.mobile-toc-panel {
 		max-height: calc(100vh - 120px);
+		max-height: calc(100dvh - 120px);
+		overscroll-behavior: contain;
 		overflow-y: auto;
 		background: var(--card-bg);
 		border: 1px solid var(--line-color);
@@ -352,6 +349,7 @@ const getActivePadding = (level: number): string => {
 		align-items: center;
 		width: 100%;
 		text-align: left;
+		min-height: 44px;
 		padding: 8px 12px;
 		border-radius: 8px;
 		transition: all 0.2s ease;
@@ -451,9 +449,8 @@ const getActivePadding = (level: number): string => {
 
 	.toc-text {
 		display: block;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
+		white-space: normal;
 		flex: 1;
 	}
 
@@ -482,9 +479,8 @@ const getActivePadding = (level: number): string => {
 		color: rgba(0, 0, 0, 0.75);
 		margin-bottom: 4px;
 		line-height: 1.4;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
+		white-space: normal;
 	}
 
 	:global(.dark) .post-title {
@@ -494,9 +490,8 @@ const getActivePadding = (level: number): string => {
 	.post-category {
 		font-size: 0.75rem;
 		color: rgba(0, 0, 0, 0.5);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
+		white-space: normal;
 	}
 
 	:global(.dark) .post-category {

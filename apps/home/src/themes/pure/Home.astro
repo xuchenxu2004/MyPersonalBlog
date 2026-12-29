@@ -1,75 +1,64 @@
 ---
-/** Adapted from the layout pattern of Astro Theme Pure (Apache-2.0).
- * Maintains the existing XUCHENXU2004 home site links, content and bilingual navigation.
- */
+/** Adapted from the layout pattern of Astro Theme Pure (Apache-2.0). */
 import { getPublicPosts, postUrl } from './posts';
 import Layout from './Layout.astro';
 import Section from './Section.astro';
 import Icon from '../../components/Icon.astro';
-import GreetingAvatar from '../../components/GreetingAvatar.vue';
-import { copy, site, pagePath, getInterests, type Locale } from '../../lib/site';
+import { copy, site, pagePath, getInterests, wallpapers, type Locale } from '../../lib/site';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = copy[lang];
 const zh = lang === 'zh-CN';
 const posts = (await getPublicPosts()).slice(0, 10);
-const portals = [
-  { title: t.blogTitle, text: t.blogText, href: site.blog, icon: 'pen' as const },
-  { title: t.knowledgeTitle, text: t.knowledgeText, href: site.knowledge, icon: 'book' as const },
-  { title: t.infoTitle, text: t.infoText, href: site.info, icon: 'archive' as const },
-  { title: 'GitHub', text: t.githubText, href: site.github, icon: 'github' as const },
+const projects = [
+  { title: 'IndustrialSurvival', href: site.mc, text: zh ? '和朋友一起玩的 Minecraft 模组服。这里有开服记录、机器配方和车间施工图。' : 'Our Minecraft modpack, with server notes, recipes and workshop plans.' },
+  { title: 'MyPersonalBlog', href: site.source, text: zh ? '用 Astro 搭建的个人站点，从 Markdown 笔记到发布台的源码都在这里。' : 'Source code for this Astro site and its Markdown publishing tools.' },
 ];
-
+const cover = wallpapers[0];
 ---
 <Layout {lang}>
-  <main id="main" class="wrap pure-main">
+  <main id="main" class="wrap pure-main home-main">
     <header id="home" class="profile-heading">
-      <GreetingAvatar client:load {lang}/>
-      <h1>{site.name}</h1>
-      <div class="profile-links">
-        <a href={site.github}><Icon name="github" size={17}/> GitHub</a>
-        <a href={site.source}><Icon name="code" size={17}/> {t.source}</a>
+      <div id="about">
+        <h1>{zh ? '你好，我是 ' : 'Hi, I’m '}<em>Xu</em>{zh ? '。' : '.'}</h1>
+        <p>{zh ? '我在这里写建站笔记，记录和朋友一起搭服务器、造工厂的过程。离开电脑时，喜欢骑车和拍照。' : 'I write about building websites and running a Minecraft server with friends. Away from my desk, I ride bikes and take photos.'}</p>
+        <div class="profile-links">
+          <a href={pagePath(lang, 'about')}>{t.moreAbout}<Icon name="right" size={16}/></a>
+          <a href={site.github}><Icon name="github" size={18}/> GitHub</a>
+        </div>
       </div>
-      <a class="profile-cta" href={site.knowledge || "#space"}><span class="pulse" aria-hidden="true"></span>{t.knowledge}</a>
+      <img class="landscape" src={cover.src} width="1672" height="941" alt={zh ? '日落时分，公路沿山谷蜿蜒而下的示意图' : 'Illustration of a winding alpine road at sunset'} fetchpriority="high"/>
     </header>
-    <div class="pure-content">
-      <Section id="about" title={t.aboutTitle}>
-        <p class="intro-text">{t.tagline}</p>
-        <p>{t.heroIntro}</p>
-        <p>{t.aboutIntro}</p>
-        <a class="section-more" href={pagePath(lang, 'about')}>{t.moreAbout}<Icon name="right" size={16}/></a>
-      </Section>
-      {site.blog && posts.length > 0 && <Section id="posts" title={zh ? '近期文章' : 'Recent posts'}>
-        <ul class="post-list">
-          {posts.map(post => <li><a href={postUrl(post.id)}>
-            <time datetime={post.data.date.toISOString().slice(0,10)}>{post.data.date.toISOString().slice(0,10)}</time>
-            <span>{post.data.title}</span><span class="post-arrow" aria-hidden="true"><Icon name="right" size={15}/></span>
-          </a></li>)}
-        </ul>
-        <a class="section-more" href={site.blog}>{zh ? '查看全部文章' : 'All posts'}<Icon name="right" size={16}/></a>
-      </Section>}
-      <Section id="space" title={t.spaceTitle}>
-        <div class="portal-grid">
-          {portals.map((item, i) => item.href ? <a class="portal-card" href={item.href}>
-            <img class="portal-cover" src={`/pure-covers/${i + 1}.avif`} alt="" loading="lazy" />
-            <span class="portal-copy"><strong>{item.title} <Icon name="arrow" size={17}/></strong><span>{item.text}</span></span>
-          </a> : <div class="portal-card unavailable"><span class="portal-icon"><Icon name={item.icon} size={23}/></span><span class="portal-copy"><strong>{item.title}</strong><span>{t.knowledgeStatus}</span></span></div>)}
-        </div>
-        <a class="section-more" href={site.mc}>{t.nav.mc}<Icon name="right" size={16}/></a>
-      </Section>
+    <div class="home-columns">
+      {site.blog && posts.length > 0 &&
+        <Section id="posts" title={zh ? '近期文章' : 'Recent writing'}>
+          <ul class="post-list">
+            {posts.map(({ id, data }) => <li><a href={postUrl(id)}>
+              <span>{data.title}</span>
+              <time datetime={data.date.toISOString().slice(0,10)}>{data.date.toISOString().slice(0,10)}</time>
+            </a></li>)}
+          </ul>
+          <a class="section-more" href={site.blog}>{zh ? '全部文章' : 'All posts'} <Icon name="arrow" size={17}/></a>
+        </Section>}
       <Section id="projects" title={t.projectsTitle}>
-        <a class="project-card" href={site.source}>
-          <span class="project-mark" aria-hidden="true"><Icon name="code" size={28}/></span>
-          <span class="project-details"><strong>{t.projectTitle}</strong><span>{t.projectText}</span>
-            <span class="tech-list"><span>Astro</span><span>Vue</span><span>TypeScript</span></span>
-          </span><Icon name="arrow" size={17}/>
-        </a>
-      </Section>
-      <Section id="life" title={t.lifeTitle}>
-        <div class="interest-grid">
-          {getInterests(lang).map(item => <article class="interest"><Icon name={item.icon} size={21}/><h3>{item.title}</h3><p>{item.text}</p></article>)}
-        </div>
+        {projects.map(project => <a class="project-link" href={project.href}>
+          <strong>{project.title}<Icon name="arrow" size={18}/></strong>
+          <span>{project.text}</span>
+        </a>)}
       </Section>
     </div>
+    <Section id="space" title={zh ? '笔记与收藏' : 'Notes and bookmarks'}>
+      <a href={new URL('/topics/engineering/web-development/ui-design-review/', site.knowledge).href}>
+        <span>{t.knowledgeTitle}</span>{zh ? '个人站点 UI 设计复盘' : 'A design review of this site'}<Icon name="arrow" size={17}/>
+      </a>
+      <a href={new URL('/collections/',site.info).href}>
+        <span>{t.infoTitle}</span>{zh ? '开发工具与学术资源合集' : 'Developer tools and research collections'}<Icon name="arrow" size={17}/>
+      </a>
+    </Section>
+    <Section id="life" title={t.lifeTitle}>
+      <div class="interest-grid">
+        {getInterests(lang).map(item => <article class="interest"><h3><Icon name={item.icon} size={21}/>{item.title}</h3><p>{item.text}</p></article>)}
+      </div>
+    </Section>
   </main>
 </Layout>

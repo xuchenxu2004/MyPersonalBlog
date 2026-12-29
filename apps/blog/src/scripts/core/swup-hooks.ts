@@ -480,11 +480,7 @@ export class SwupHooksManager {
 			}
 
 			bannerWrapper?.classList.remove("mobile-hide-banner");
-			mainContentWrapper.style.setProperty(
-				"top",
-				`${BANNER_HEIGHT}vh`,
-				"important",
-			);
+			mainContentWrapper.style.removeProperty("top");
 			return;
 		}
 
@@ -521,7 +517,7 @@ export class SwupHooksManager {
 		const mode = dataEl.dataset.wallpaperMode || "";
 		const isBannerMode = mode === "banner" || mode === "fullscreen";
 
-		if (isHome || !isBannerMode) {
+		if (isHome || dataEl.dataset.isPost === "true" || !isBannerMode) {
 			this.clearOverlay(overlay);
 			return;
 		}

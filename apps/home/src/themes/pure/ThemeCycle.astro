@@ -30,7 +30,7 @@ const t = copy[lang];
   const update = () => {
     const mode = isThemeMode(root.dataset.theme) ? root.dataset.theme : 'system';
     root.classList.toggle('dark', mode === 'dark' || (mode === 'system' && system.matches));
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.classList.contains('dark') ? '#0B0B10' : '#FCFCFD');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.classList.contains('dark') ? '#141C1F' : '#FAFAF7');
     if (button) {
       button.dataset.mode = mode;
       button.title = button.dataset.label + ' · ' + button.dataset[mode];

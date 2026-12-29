@@ -24,7 +24,14 @@ import { defaults } from '../lib/reader-preferences';
     let saved: unknown = {};
     try { saved = JSON.parse(localStorage.getItem(preferenceKey) || localStorage.getItem('xu-knowledge-reading-v1') || '{}'); } catch {}
     let prefs: Preferences = sanitizePreferences(saved);
-    const apply = () => {
+    // Reflowing an article when a sidebar closes should keep the same passage in view.
+    const apply = (preservePosition = true) => {
+      const article = document.querySelector<HTMLElement>('main .sl-markdown-content');
+      const top = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+      const anchor = preservePosition && article && article.getBoundingClientRect().top < top
+        ? [...article.children].find(el => el.getBoundingClientRect().bottom >= top)
+        : undefined;
+      const before = anchor?.getBoundingClientRect().top;
       for (const [key,value] of Object.entries(prefs)) root.setAttribute('data-kb-reader-'+key,value);
       root.style.setProperty('--kb-reader-size',prefs.fontsize+'px');
       for (const control of controls) control.value = prefs[control.name as keyof Preferences];
@@ -32,6 +39,9 @@ import { defaults } from '../lib/reader-preferences';
       for (const button of document.querySelectorAll<HTMLButtonElement>('[data-reader-toggle]')) {
         const target = button.dataset.readerToggle;
         button.setAttribute('aria-pressed',String(prefs.layout === 'focus' || prefs.layout === 'hide-'+target));
+      }
+      if (anchor && before !== undefined) {
+        window.scrollBy({top: anchor.getBoundingClientRect().top - before, behavior:'instant'});
       }
       try { localStorage.setItem(preferenceKey,JSON.stringify(prefs)); } catch {}
     };
@@ -50,6 +60,6 @@ import { defaults } from '../lib/reader-preferences';
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-reader-toggle]')) button.addEventListener('click',() => {
       prefs.layout = toggleLayout(prefs.layout,button.dataset.readerToggle === 'nav' ? 'nav':'toc'); apply();
     });
-    apply();
+    apply(false);
   }
 </script>

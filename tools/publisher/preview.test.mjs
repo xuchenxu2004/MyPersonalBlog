@@ -174,9 +174,12 @@ test('审核页只对可发布文章开放推送，连点不会重复提交，�
   for (const props of [{kind:'private'},{publication:'draft'},{publication:'archived'},{restore:true}]) {
     context.renderReview({...plan,...props});
     assert.equal(get('online-action').hidden,true);
+    assert.equal(get('save').className,'button primary');
   }
   context.renderReview(plan);
   assert.equal(get('online-action').hidden,false);
+  assert.equal(get('publish-now').textContent,'发布到博客');
+  assert.equal(get('save').className,'button');
   assert.equal(get('publish-now').disabled,true);
   get('reviewed').checked=true;
   context.updateSave();

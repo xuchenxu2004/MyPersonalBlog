@@ -1,20 +1,28 @@
 ---
+import KnowledgeIcon from './KnowledgeIcon.astro';
 import { articles } from '../lib/catalog';
 import NoteList from './NoteList.astro';
 import TopicGrid from './TopicGrid.astro';
 const recent = [...articles].sort((a,b) => (b.updated || b.created || '').localeCompare(a.updated || a.created || '') || a.title.localeCompare(b.title,'zh-CN')).slice(0,6);
 ---
 <div class="kb-home kb-landing not-content">
-  <section aria-labelledby="kb-category-heading">
+  <section class="kb-browse" aria-labelledby="kb-category-heading">
     <div class="kb-section-header">
-      <h2 id="kb-category-heading">知识分类</h2>
+      <h2 id="kb-category-heading">按主题浏览</h2>
       <a href="/categories/">全部分类 <span aria-hidden="true">→</span></a>
     </div>
-    <TopicGrid />
+    <TopicGrid compact />
+    <a class="kb-reading-shortcut" href="/reading/">
+      <KnowledgeIcon name="reading" />
+      收藏与最近阅读 <span aria-hidden="true">→</span>
+    </a>
   </section>
   <section aria-labelledby="kb-recent-heading">
-    <div class="kb-section-header"><h2 id="kb-recent-heading">最近更新</h2><a href="/archives/">更新归档 <span aria-hidden="true">→</span></a></div>
-    {recent.length ? <NoteList notes={recent} location library /> : <div class="kb-empty">暂未收录公开文档。</div>}
+    <div class="kb-section-header">
+      <h2 id="kb-recent-heading">最近更新</h2>
+      <a href="/archives/">更新归档 <span aria-hidden="true">→</span></a>
+    </div>
+    {recent.length ? <NoteList notes={recent} location library summary /> : <div class="kb-empty">暂未收录公开文档。</div>}
   </section>
 </div>
 <script>

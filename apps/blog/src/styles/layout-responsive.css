@@ -1,7 +1,7 @@
 /**
  * Shared layout rails.
  *
- * The home and other index pages retain the original 90rem composition. Post
+ * Index pages have one compact sidebar and a bounded reading column. Post
  * pages opt into additional room only when the CSS viewport is genuinely wide.
  */
 :root {
@@ -36,5 +36,142 @@ html[data-layout-variant="post"] #toc-wrapper {
   html[data-ultrawide-post="true"][data-layout-variant="post"] {
     --layout-page-width: clamp(132rem, 64vw, 152rem);
     --post-reading-width: clamp(64rem, 20vw + 24rem, 72rem);
+  }
+}
+
+/* Keep the article and its table of contents in the same first viewport. */
+:root[data-layout-variant] {
+  --page-width: 76rem;
+  --radius-large: .75rem;
+}
+#sidebar #tags .btn-regular {
+  background: transparent;
+  color: var(--story-muted);
+  padding-inline: .35rem;
+}
+#sidebar #tags .btn-regular:hover {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+html[data-layout-variant="post"] #sidebar > div:first-child,
+html:not([data-layout-variant="post"]) #sidebar widget-layout[data-id="card-toc"] {
+  display: none;
+}
+html[data-layout-variant="post"] #sidebar .toc-scroll-container {
+  max-height: calc(100svh - 9rem);
+  scrollbar-width: thin;
+}
+html[data-layout-variant="post"] #sidebar .toc-scroll-container::-webkit-scrollbar {
+  display: block;
+  width: .3rem;
+}
+#sidebar .toc-item.visible .toc-label {
+  color: var(--primary);
+  font-weight: 650;
+}
+#sidebar .toc-badge-index {
+  background: transparent;
+  color: var(--story-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: .81rem;
+}
+#sidebar .toc-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: .925rem;
+  line-height: 1.5;
+}
+#sidebar .toc-active-indicator {
+  border: 0;
+  border-radius: .375rem;
+}
+body:not(.wallpaper-transparent) #sidebar .card-base {
+  background: transparent;
+  border-radius: 0;
+}
+#sidebar .sidebar-content > widget-layout:not([data-id="card-toc"]) {
+  border-top: 1px solid var(--line-divider);
+}
+.post-heading {
+  padding-block: .5rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line-divider);
+}
+.post-heading h1 {
+  color: var(--story-title);
+  font-size: clamp(1.65rem, 2.4vw, 2.2rem);
+  font-weight: 680;
+  line-height: 1.35;
+  margin-bottom: 1rem;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.post-meta .meta-icon {
+  width: 1rem;
+  height: 1rem;
+  margin-right: .375rem;
+  background: none;
+  color: var(--story-muted);
+}
+.post-meta .text-50 { color: var(--story-muted); }
+.post-meta a:hover { color: var(--primary); text-decoration: underline; }
+#post-container .custom-md {
+  color: var(--story-text);
+  overflow-wrap: anywhere;
+}
+#post-container .custom-md :is(h1, h2, h3, h4) {
+  margin-block: 1.6em .6em;
+  color: var(--story-title);
+  line-height: 1.45;
+  scroll-margin-top: 5rem;
+}
+#post-container .custom-md h2 { font-size: 1.4em; }
+#post-container .custom-md h3 { font-size: 1.17em; }
+#post-container .custom-md p { margin-block: .95em; }
+#post-container .custom-md :is(pre, code) { overflow-wrap: normal; }
+#post-container .custom-md :not(pre) > code {
+  overflow-wrap: anywhere;
+  font-size: .91em;
+}
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+#main-grid :is(.entry-title, .toc-item):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+@media (width >= 1280px) {
+  #main-grid { column-gap: clamp(1.5rem, 3vw, 3.5rem); }
+}
+@media (768px <= width < 1280px) {
+  :root[data-layout-variant] { --layout-sidebar-width: clamp(13rem, 23vw, 16rem); }
+  html[data-layout-variant="post"] #main-grid[data-layout-mode="grid"] #sidebar {
+    display: none !important;
+  }
+}
+@media (width < 768px) {
+  html[data-layout-variant] { font-size: 15px; }
+  html #main-grid { padding-inline: .65rem; }
+  #main-grid #post-container { padding-inline: 1.15rem; }
+  #main-grid #post-list-container { gap: 0 !important; }
+  #main-grid #post-list-container > .entry-row {
+    border-radius: 0 !important;
+  }
+  #main-grid #post-list-container.grid-mode > article + article {
+    border-top: 1px solid var(--line-divider);
+  }
+  #main-grid #sidebar { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, .toc-scroll-container { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
   }
 }

@@ -54,7 +54,7 @@ const {
 } = Astro.props;
 ---
 
-<div class:list={["flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2", className]}>
+<div class:list={["post-meta flex flex-wrap items-center gap-x-4 gap-y-2", className]}>
     <PublishedDate date={published} dateOnly={publishedDateOnly} />
 
     {!hideUpdateDate && updated && updated.getTime() !== published.getTime() && (
@@ -77,17 +77,17 @@ const {
     )}
 
     {!showOnlyBasicMeta && (
-        <div class:list={["items-center", {"flex": !hideTagsForMobile, "hidden md:flex": hideTagsForMobile}]}>
+        <div class:list={["post-tags items-center min-w-0", {"flex": !hideTagsForMobile, "hidden md:flex": hideTagsForMobile}]}>
             <div class="meta-icon">
                 <Icon name="material-symbols:tag-rounded" class="text-xl"></Icon>
             </div>
-            <div class="flex flex-row flex-nowrap items-center">
+            <div class="flex flex-row flex-wrap items-center gap-y-1">
                 {(tags && tags.length > 0) && tags.map((tag, i) => (
                     <>
                         <div class:list={[{"hidden": i == 0}, "mx-1.5 text-(--meta-divider) text-sm"]}>/</div>
                         <a href={getTagUrl(tag)} aria-label={`View all posts with the ${tag.trim()} tag`}
                            class="link-lg transition text-50 text-sm font-medium
-                                        hover:text-(--primary) dark:hover:text-(--primary) whitespace-nowrap">
+                                        hover:text-(--primary) dark:hover:text-(--primary) wrap-anywhere">
                             {tag.trim()}
                         </a>
                     </>

@@ -3,7 +3,6 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { formatDateToYYYYMMDD, getPostDateParts } from "@utils/date-utils";
 import { comparePublishedDatesDescending } from "@utils/post-date-utils";
-import { onMount } from "svelte";
 import type { ArchivePanelProps, Group, Post } from "./types";
 
 let {
@@ -17,7 +16,7 @@ tags = params.has("tag") ? params.getAll("tag") : [];
 categories = params.has("category") ? params.getAll("category") : [];
 const uncategorized = params.get("uncategorized");
 
-let groups = $state<Group[]>([]);
+const groups = $derived.by((): Group[] => groupPosts(sortedPosts));
 
 function formatDate(date: Date, dateOnly: boolean) {
 	return formatDateToYYYYMMDD(date, dateOnly).slice(5);
@@ -27,8 +26,8 @@ function formatTag(tagList: string[]) {
 	return tagList.map((t) => `#${t}`).join(" ");
 }
 
-onMount(async () => {
-	let filteredPosts: Post[] = sortedPosts;
+function groupPosts(source: Post[]) {
+	let filteredPosts = source;
 
 	if (tags.length > 0) {
 		filteredPosts = filteredPosts.filter(
@@ -82,83 +81,62 @@ onMount(async () => {
 
 	groupedPostsArray.sort((a, b) => b.year - a.year);
 
-	groups = groupedPostsArray;
-});
+	return groupedPostsArray;
+}
 </script>
 
-<div class="card-base px-8 py-6">
+<div class="card-base archive-list">
+	{#if tags.length}
+		<p class="filter-label">{formatTag(tags)}</p>
+	{/if}
 	{#each groups as group (group.year)}
-		<div>
-			<div class="flex flex-row w-full items-center h-15">
-				<div
-					class="w-[15%] md:w-[10%] transition text-2xl font-bold text-right text-75"
-				>
-					{group.year}
-				</div>
-				<div class="w-[15%] md:w-[10%]">
-					<div
-						class="h-3 w-3 bg-none rounded-full outline outline-(--primary) mx-auto
-                  -outline-offset-2 z-50"
-					></div>
-				</div>
-				<div class="w-[70%] md:w-[80%] transition text-left text-50">
+		<section>
+			<h2>
+				{group.year}
+				<small>
 					{group.posts.length}
-					{i18n(
-						group.posts.length === 1
-							? I18nKey.postCount
-							: I18nKey.postsCount,
-					)}
-				</div>
-			</div>
-
+					{i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
+				</small>
+			</h2>
 			{#each group.posts as post (post.id)}
-				<a
-					href={post.url || `/posts/${post.id}/`}
-					aria-label={post.data.title}
-					class="group btn-plain block! h-10 w-full rounded-lg hover:text-[initial]"
-				>
-					<div
-						class="flex flex-row justify-start items-center h-full"
-					>
-						<!-- date -->
-						<div
-							class="w-[15%] md:w-[10%] transition text-sm text-right text-50"
-						>
-							{formatDate(post.data.published, post.data._publishedDateOnly)}
-						</div>
-
-						<!-- dot and line -->
-						<div
-							class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center"
-						>
-							<div
-								class="transition-all mx-auto w-1 h-1 rounded group-hover:h-5
-                       bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-(--primary) outline-4 z-50
-                       outline-(--card-bg)
-                       group-hover:outline-(--btn-plain-bg-hover)
-                       group-active:outline-(--btn-plain-bg-active)"
-							></div>
-						</div>
-
-						<!-- post title -->
-						<div
-							class="w-[70%] md:max-w-[65%] md:w-[65%] text-left font-bold
-                     group-hover:translate-x-1 transition-all group-hover:text-(--primary)
-                     text-75 pr-8 whitespace-nowrap text-ellipsis overflow-hidden"
-						>
-							{post.data.title}
-						</div>
-
-						<!-- tag list -->
-						<div
-							class="hidden md:block md:w-[15%] text-left text-sm transition
-                     whitespace-nowrap text-ellipsis overflow-hidden text-30"
-						>
-							{formatTag(post.data.tags)}
-						</div>
-					</div>
+				<a href={post.url || `/posts/${post.id}/`}>
+					<time datetime={formatDateToYYYYMMDD(post.data.published, post.data._publishedDateOnly)}>
+						{formatDate(post.data.published, post.data._publishedDateOnly)}
+					</time>
+					<span>
+						{post.data.title}
+						{#if post.data.tags?.length}
+							<small>{formatTag(post.data.tags)}</small>
+						{/if}
+					</span>
 				</a>
 			{/each}
-		</div>
+		</section>
+	{:else}
+		<p role="status">没有符合条件的文章。<a href="/archive/">查看全部文章</a></p>
 	{/each}
 </div>
+
+<style>
+	.archive-list {
+		padding: 1.5rem clamp(1.1rem, 3vw, 2rem);
+		color: var(--story-title);
+		overflow-wrap: anywhere;
+	}
+	.filter-label { color: var(--primary); margin-bottom: 1rem; }
+	h2 { display: flex; align-items: baseline; gap: 1rem; font-size: 1.5rem; font-weight: 650; margin-bottom: .6rem; }
+	section + section { margin-top: 2rem; }
+	section a {
+		display: grid;
+		grid-template-columns: 4.5rem 1fr;
+		align-items: baseline;
+		border-top: 1px solid var(--line-divider);
+		padding: .95rem 0;
+		line-height: 1.65;
+		font-weight: 550;
+	}
+	time { font-variant-numeric: tabular-nums; }
+	time, small { display: block; font-size: .875rem; color: var(--story-muted); font-weight: 400; }
+	small { margin-top: .2rem; }
+	a:hover, p a { color: var(--primary); text-decoration: underline; text-underline-offset: .18em; }
+</style>

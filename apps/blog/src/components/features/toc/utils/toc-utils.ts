@@ -3,6 +3,7 @@
  */
 
 import type { HeadingData, TOCConfig, TOCItem } from "../types/toc";
+import { sectionNumber } from "./section-number";
 import { getKatakanaBadge } from "./japanese-katakana";
 
 /**
@@ -48,7 +49,7 @@ export function getMinLevel(headings: HeadingData[]): number {
  */
 export function generateTOCItems(
 	headings: HeadingData[],
-	config: TOCConfig,
+	config: Pick<TOCConfig, "depth" | "useJapaneseBadge">,
 ): TOCItem[] {
 	if (headings.length === 0) {
 		return [];
@@ -64,15 +65,19 @@ export function generateTOCItems(
 		.map((h) => {
 			const depth = h.level - minLevel;
 			let badge: string | undefined;
+			let text = h.text;
 
 			if (h.level === minLevel) {
-				badge = getKatakanaBadge(h1Count, config.useJapaneseBadge);
+				({ badge, text } = sectionNumber(
+					h.text,
+					getKatakanaBadge(h1Count, config.useJapaneseBadge),
+				));
 				h1Count++;
 			}
 
 			return {
 				id: h.id,
-				text: h.text,
+				text,
 				level: h.level,
 				depth,
 				badge,
@@ -91,11 +96,13 @@ export function scrollToHeading(id: string, offset = 80): void {
 		return;
 	}
 
+	if (!element.hasAttribute("tabindex")) element.tabIndex = -1;
+	element.focus({ preventScroll: true });
 	const targetTop =
 		element.getBoundingClientRect().top + window.scrollY - offset;
 	window.scrollTo({
 		top: targetTop,
-		behavior: "smooth",
+		behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
 	});
 }
 

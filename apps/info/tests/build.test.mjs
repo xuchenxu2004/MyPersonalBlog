@@ -37,3 +37,34 @@ test('所有页面都保留跨站导航，站内链接及静态资源指向实�
     }
   }
 });
+
+test('首页按检索、最近收录、分类浏览组织，空分类和空专题不占入口', () => {
+  const home = readFileSync(join(dist, 'index.html'), 'utf8');
+  const directory = readFileSync(join(dist, 'resources/index.html'), 'utf8');
+  const recent = home.indexOf('<h2>最近收录</h2>');
+  assert.ok(home.includes('id="home-query"') && home.indexOf('id="home-query"') < recent);
+  assert.ok(recent > 0 && home.indexOf('class="category-links"') > recent);
+  const categories = new Set(Array.from(directory.matchAll(/data-category="([^"]+)"/g), m => m[1]));
+  const options = directory.match(/<select id="category"[^>]*>(.*?)<\/select>/s)?.[1] || '';
+  const visibleCategories = Array.from(options.matchAll(/<option value="([^"]+)"/g), m => m[1]);
+  assert.deepEqual(new Set(visibleCategories), categories);
+  const links = Array.from(home.matchAll(/href="\/resources\/\?category=([^"]+)"/g), m => decodeURIComponent(m[1])
+    .replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
+  assert.deepEqual(new Set(links), categories);
+  for (const [, path] of home.matchAll(/href="\/(collections\/[^/]+\/)" class="collection-card"/g)) {
+    assert.match(readFileSync(join(dist, path, 'index.html'), 'utf8'), /class="resource-card"/);
+  }
+});
+
+test('每页只有一个主标题，资源条目同时保留站内详情和独立原站链接', () => {
+  for (const page of pages) {
+    const html = readFileSync(join(dist, page), 'utf8');
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, page);
+    const cards = Array.from(html.matchAll(/<article class="resource-card"[^>]*>(.*?)<\/article>/gs), m => m[1]);
+    if (page === 'index.html' || page === 'resources/index.html') assert.ok(cards.length > 0, page);
+    for (const card of cards) {
+      assert.match(card, /class="resource-detail-link" href="\/resources\/[^"]+\//, page);
+      assert.match(card, /href="https?:\/\/[^"]+" target="_blank" rel="noopener noreferrer" class="source-link"/, page);
+    }
+  }
+});

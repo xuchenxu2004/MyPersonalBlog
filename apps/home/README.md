@@ -52,9 +52,9 @@ PUBLIC_INFO_URL=http://127.0.0.1:4176 pnpm build
 
 ## 主题与验收
 
-Pure 参考 [Astro Theme Pure](https://github.com/cworld1/astro-theme-pure)（[Apache-2.0 许可证](public/licenses/astro-theme-pure.txt)）。`public/pure-covers/` 的装饰封面来自[上游模板](https://github.com/cworld1/astro-theme-pure/tree/main/src/assets/projects)。实现细节见 [Pure 源码对照](PURE-AUDIT.md)。
+Pure 参考 [Astro Theme Pure](https://github.com/cworld1/astro-theme-pure)（[Apache-2.0 许可证](public/licenses/astro-theme-pure.txt)）。`public/pure-covers/` 中已停用的装饰封面来自[上游模板](https://github.com/cworld1/astro-theme-pure/tree/main/src/assets/projects)。实现细节见 [Pure 源码对照](PURE-AUDIT.md)。
 
 - 构建脚本优先使用 `public/fonts/` 下的 `satoshi-regular.woff2` 和 `satoshi-medium.woff2`。缺少字体时从 Fontshare 下载，失败时回退到官方样式表。遵循 [Fontshare 许可](https://www.fontshare.com/licenses/fs-1-1)，字体文件不随源码分发。中文使用系统字体。
-- 桌面和窄屏都要检查站点链接、语言切换和菜单。向下滚动超过 20px 后，导航应收窄为常驻悬浮栏，回到顶部时恢复。外观按钮按系统、深色、浅色循环，刷新后保留选择。
+- 桌面和窄屏都要检查站点链接、语言切换和菜单。向下滚动超过 20px 后，常驻导航下显示分隔线，链接位置保持不动。外观按钮按系统、深色、浅色循环，刷新后保留选择。
 - 在开发或构建时设置 `PUBLIC_HOME_THEME=legacy` 可切换到摄影主题。其样式和组件参考 Yiov 的[样式教程](https://vitepress.yiov.top/style.html)和[组件教程](https://vitepress.yiov.top/components.html)。`PointerEffects.vue` 与 `SnowEffect.vue` 控制粒子和雪花，遵循减少动态效果偏好。
-- 摄影主题的 `public/wallpapers/preview-alpine.jpg` 是 AI 示意图。替换时更新 `src/lib/site.ts` 中的 `wallpapers`，首项为默认壁纸。发布照片前检查 EXIF 信息。
+- Pure 首页和摄影主题共用的 `public/wallpapers/preview-alpine.jpg` 是 AI 示意图。替换时更新 `src/lib/site.ts` 中的 `wallpapers`，首项为默认壁纸。发布照片前检查 EXIF 信息。

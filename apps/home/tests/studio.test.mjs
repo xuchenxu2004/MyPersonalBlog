@@ -145,7 +145,8 @@ test('production assets expose only the page, assets and restricted API route',(
   const html=dist('studio/index.html');
   assert.match(dist('index.html'),/href="\/studio\/"/);
   assert.ok(dist('studio/markdown-it.min.js').length>100000);
-  assert.match(html,/一键发布/);
+  assert.match(html,/<button[^>]*id="publish"[^>]*>确认发布<\/button>/);
+  assert.match(html,/提交到 main 分支后将自动部署并公开/);
   assert.doesNotMatch(html,/<script(?![^>]*src=)|<style|STUDIO_CLIENT_SECRET|__PUBLISHER_TOKEN__/);
   assert.deepEqual(JSON.parse(dist('_routes.json')).include,['/studio/api/*']);
   assert.match(dist('_headers'),/frame-ancestors 'none'/);

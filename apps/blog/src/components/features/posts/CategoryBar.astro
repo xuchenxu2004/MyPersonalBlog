@@ -1,7 +1,6 @@
 ---
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { Icon } from "astro-icon/components";
 
 import { getCategoryList, getSortedPostsList } from "@/utils/content-utils";
 import { getCategoryUrl, url } from "@/utils/url-utils";
@@ -13,7 +12,7 @@ const archiveUrl = url("/archive/");
 ---
 
 <div
-	class="card-base category-bar p-3 onload-animation"
+	class="category-bar onload-animation"
 	id="category-bar"
 	data-home-path={homeUrl}
 	data-archive-path={archiveUrl}
@@ -24,9 +23,9 @@ const archiveUrl = url("/archive/");
 			class="category-pill text-sm px-2 py-1 rounded-lg shrink-0
 				   transition-colors duration-200 flex items-center justify-center"
 			data-category-name=""
-			aria-label={i18n(I18nKey.home)}
+			aria-label={i18n(I18nKey.recentPosts)}
 		>
-			<Icon name="material-symbols:home" class="text-lg" />
+			{i18n(I18nKey.recentPosts)}
 		</a>
 		<a
 			href={archiveUrl}
@@ -65,10 +64,12 @@ const archiveUrl = url("/archive/");
 <style>
 	.category-bar {
 		margin-bottom: 1rem;
+		border-bottom: 1px solid var(--line-divider);
 	}
 	.category-divider {
 		width: 1px;
-		align-self: stretch;
+		align-self: center;
+		height: 1rem;
 		background: var(--line-divider);
 	}
 	.scroll-area {
@@ -109,24 +110,23 @@ const archiveUrl = url("/archive/");
 		display: none;
 	}
 	.category-pill {
-		border: 1.5px solid var(--line-divider);
-		color: var(--btn-content);
-		background: transparent;
+		min-height: 2.85rem;
+		border-radius: 0;
+		border-bottom: 2px solid transparent;
+		color: var(--story-muted);
+		font-size: .95rem;
 	}
-	.category-pill:hover {
-		border-color: var(--primary);
-		color: var(--primary);
-		background: transparent;
-	}
+	.category-pill:hover { color: var(--primary); }
 	.category-pill[data-active] {
-		background: var(--primary);
-		border-color: var(--primary);
-		color: white;
+		border-bottom-color: var(--primary);
+		color: var(--story-title);
+		font-weight: 650;
 	}
-	.category-pill[data-active]:hover {
-		background: var(--primary);
-		border-color: var(--primary);
-		opacity: 0.9;
+	.category-pill:focus-visible { outline-offset: -2px; }
+	.category-pill span { opacity: 1; color: var(--story-muted); }
+	@media (width < 480px) {
+		.category-pill { padding-inline: .375rem; font-size: .9rem; }
+		.category-bar-inner, .category-scroll { gap: .35rem; }
 	}
 </style>
 
@@ -173,7 +173,10 @@ const archiveUrl = url("/archive/");
 		const hasTag = params.has("tag");
 		const hasUncategorized = params.has("uncategorized");
 
-		pills.forEach((pill) => pill.removeAttribute("data-active"));
+		pills.forEach((pill) => {
+			pill.removeAttribute("data-active");
+			pill.removeAttribute("aria-current");
+		});
 
 		if (isHome || isHomePagination) {
 			bar.querySelector<HTMLAnchorElement>(
@@ -198,6 +201,7 @@ const archiveUrl = url("/archive/");
 			".category-pill[data-active]",
 		);
 		const scroll = bar.querySelector<HTMLElement>(".category-scroll");
+		activePill?.setAttribute("aria-current", "page");
 		if (activePill && scroll) {
 			const scrollLeft =
 				activePill.offsetLeft -
