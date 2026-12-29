@@ -13,14 +13,26 @@ const current = trail.at(-1);
     <span aria-hidden="true">/</span>
     <a href={node.url} data-pagefind-filter={current.kind === 'article' ? (i === 0 ? '一级主题' : '子主题') : undefined}>{node.title}</a>
   </>)}
+  {current.kind === 'article' && <button class="kb-info-toggle" type="button" aria-expanded="false" aria-controls="kb-article-info" hidden data-pagefind-ignore>文章信息</button>}
 </nav>}
 <Default />
 {current?.kind === 'article' && <>
-  {current.description && <p class="kb-article-description">{current.description}</p>}
-  <div class="kb-doc-meta">
-    {current.created && current.created !== current.updated && <time datetime={current.created}>创建于 {current.created}</time>}
-    {current.updated && <time datetime={current.updated}>更新于 {current.updated}</time>}
-    {current.tags.map(tag => <a class="kb-chip" href={tagPath(tag)} data-pagefind-filter="标签">{tag}</a>)}
+  <div id="kb-article-info">
+    {current.description && <p class="kb-article-description">{current.description}</p>}
+    <div class="kb-doc-meta">
+      {current.created && current.created !== current.updated && <time datetime={current.created}>创建于 {current.created}</time>}
+      {current.updated && <time datetime={current.updated}>更新于 {current.updated}</time>}
+      {current.tags.map(tag => <a class="kb-chip" href={tagPath(tag)} data-pagefind-filter="标签">{tag}</a>)}
+    </div>
   </div>
+  <script is:inline>
+    {
+      const toggle = document.querySelector('.kb-info-toggle');
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+      });
+    }
+  </script>
   <ArticleTools article={current} />
 </>}

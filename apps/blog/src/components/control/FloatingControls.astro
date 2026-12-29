@@ -155,68 +155,10 @@ const { headings = [] } = Astro.props;
 		overflow: hidden !important;
 	}
 
-	@media (width < 1024px) {
-		:global(:root) {
-			--fab-group-right: 1rem;
-			--fab-group-bottom: 6rem;
-			--fab-group-base-bottom: 6rem;
-		}
-
-		.floating-controls-container {
-			right: var(--fab-group-right);
-			bottom: var(--fab-group-bottom);
-		}
-	}
-
-	@media (width < 768px) {
-		:global(:root) {
-			--fab-group-right: 0.75rem;
-			--fab-group-bottom: 5rem;
-			--fab-group-base-bottom: 5rem;
-			--fab-button-size: 2.75rem;
-		}
-
-		.floating-controls-container {
-			right: var(--fab-group-right);
-			bottom: var(--fab-group-bottom);
-		}
-	}
-
-	@media (width < 480px) {
-		:global(:root) {
-			--fab-group-right: 0.5rem;
-			--fab-group-bottom: 4.5rem;
-			--fab-group-base-bottom: 4.5rem;
-			--fab-button-size: 2.5rem;
-		}
-
-		.floating-controls-container {
-			right: var(--fab-group-right);
-			bottom: var(--fab-group-bottom);
-		}
-	}
-
-	@media (width < 320px) {
-		:global(:root) {
-			--fab-group-right: 0.25rem;
-			--fab-group-bottom: 4rem;
-			--fab-group-base-bottom: 4rem;
-		}
-
-		.floating-controls-container {
-			right: var(--fab-group-right);
-			bottom: var(--fab-group-bottom);
-		}
-	}
-
-	@media (orientation: landscape) and (max-height: 500px) {
-		:global(:root) {
-			--fab-group-bottom: 4rem;
-			--fab-group-base-bottom: 4rem;
-		}
-
-		.floating-controls-container {
-			bottom: var(--fab-group-bottom);
+	/* The mobile header already has home and TOC. Keep optional music controls. */
+	@media (width < 1280px) {
+		.floating-control-item:not([data-control-key="music"]) {
+			display: none;
 		}
 	}
 </style>

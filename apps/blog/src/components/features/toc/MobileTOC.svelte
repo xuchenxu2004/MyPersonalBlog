@@ -48,7 +48,7 @@ const togglePanel = async () => {
 	const target = panel.querySelector<HTMLElement>("[aria-current], .post-item") ?? panel.querySelector("button");
 	if (!target) return;
 	const gap = target.getBoundingClientRect().top - panel.getBoundingClientRect().top;
-	if (gap < 0 || gap + target.offsetHeight > panel.clientHeight) {
+	if (gap < (panel.querySelector(".toc-header")?.clientHeight ?? 0) || gap + target.offsetHeight > panel.clientHeight) {
 		panel.scrollTop += gap - (panel.clientHeight - target.offsetHeight) / 2;
 	}
 	target.focus({ preventScroll: true });
@@ -59,6 +59,14 @@ const handleKeydown = (event: KeyboardEvent) => {
 		event.preventDefault();
 		closePanel();
 	}
+};
+
+const backToTop = () => {
+	closePanel();
+	window.scrollTo({
+		top: 0,
+		behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+	});
 };
 
 const scrollToHeading = (id: string) => {
@@ -242,12 +250,15 @@ const getActivePadding = (level: number): string => {
 	id="mobile-toc-panel"
 	class="float-panel float-panel-closed mobile-toc-panel absolute md:w-[20rem] w-[calc(100vw-2rem)] top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-4"
 >
-	<div class="flex items-center justify-between mb-4">
+	<div class="toc-header flex items-center gap-2 mb-2">
 		<h3 class="text-lg font-bold text-(--primary)">
 			{isHomePage
 				? i18n(I18nKey.postList)
 				: i18n(I18nKey.tableOfContents)}
 		</h3>
+		<button onclick={backToTop} class="btn-plain rounded-lg ml-auto px-2 text-sm">
+			回到顶部
+		</button>
 		<button
 			onclick={togglePanel}
 			aria-label={i18n(I18nKey.announcementClose)}
@@ -325,6 +336,20 @@ const getActivePadding = (level: number): string => {
 		background: var(--card-bg);
 		border: 1px solid var(--line-color);
 		backdrop-filter: blur(10px);
+	}
+
+	.toc-header {
+		position: sticky;
+		top: -1rem;
+		margin-top: -1rem;
+		padding-block: .5rem;
+		background: var(--card-bg);
+		z-index: 1;
+	}
+
+	.toc-header button {
+		min-width: 44px;
+		min-height: 44px;
 	}
 
 	:global(.theme-switch-btn)::before {

@@ -326,8 +326,10 @@ const bannerOffset =
 				top: calc(1rem - var(--banner-height-extend)) !important;
 			}
 		}
-		.navbar-hidden {
-			@apply opacity-0 -translate-y-16;
+		@media (width >= 1280px) {
+			.navbar-hidden {
+				@apply opacity-0 -translate-y-16;
+			}
 		}
 	}
 </style>

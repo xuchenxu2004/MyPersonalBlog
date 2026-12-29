@@ -498,6 +498,26 @@ describe("Reading header and section navigation", () => {
 		}
 	});
 
+	it("keeps mobile article navigation in the header and off the reading column", async () => {
+		const [controls, nav, toc, styles] = await Promise.all([
+			"components/control/FloatingControls.astro",
+			"components/organisms/navigation/Navbar.astro",
+			"components/features/toc/MobileTOC.svelte",
+			"styles/mobile-navbar.css",
+		].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), "utf8")));
+		assert.match(mainStyles, /--breakpoint-lg:\s*1280px/);
+		assert.match(controls, /@media \(width < 1280px\)\s*\{\s*\.floating-control-item:not\(\[data-control-key="music"\]\)\s*\{\s*display: none/);
+		assert.match(layoutSource, /@media \(width >= 1280px\)\s*\{\s*\.navbar-hidden/);
+		assert.match(styles, /@media \(width < 1280px\)\s*\{\s*#top-row\s*\{\s*position: fixed/);
+		assert.match(styles, /#mobile-toc-switch[^{}]*\{\s*min-width: 44px;\s*min-height: 44px;/);
+		assert.match(nav, /href=\{url\('\/'\)\}[^>]*navbar-home/);
+		assert.match(nav, /siteConfig\.toc\.mobileTop && <MobileTOC/);
+		assert.match(siteConfigSource, /mobileTop: true/);
+		assert.match(toc, /id="mobile-toc-switch"\s+class="[^"]*lg:hidden!/);
+		assert.match(toc, /onclick=\{backToTop\}/);
+		assert.match(toc, /onclick=\{\(\) => scrollToHeading\(item\.id\)\}/);
+	});
+
 	it("uses the original number once and preserves versions and dates", async () => {
 		const { sectionNumber } = await import(
 			"../src/components/features/toc/utils/section-number.ts"

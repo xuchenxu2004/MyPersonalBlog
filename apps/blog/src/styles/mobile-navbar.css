@@ -145,6 +145,21 @@
   }
 }
 
+/* 与 MobileTOC 的 lg 断点一致。正文从顶栏下方开始，滚动后仍能换章节。 */
+@media (width < 1280px) {
+  #top-row {
+    position: fixed;
+    inset: 0 0 auto;
+  }
+  #navbar .navbar-home,
+  #navbar :is(#search-switch, #mobile-toc-switch, #display-settings-switch, #scheme-switch, #nav-menu-switch) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #nav-menu-panel :is(a, button) { min-height: 44px; }
+  #navbar .float-panel-closed { visibility: hidden; }
+}
+
 /* 为搜索、目录、外观、主题和菜单保留完整的触控区域。 */
 @media (width < 540px) {
   #navbar .navbar-home { padding-inline: .25rem; }
