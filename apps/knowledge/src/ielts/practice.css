@@ -74,23 +74,26 @@ main:has(.ielts) h1 {font-family:"Songti SC",Georgia,serif;letter-spacing:.04em}
 .ie-empty button {margin-top:1rem}
 @media(max-width:960px){.ie-tabs button {gap:.5rem}.ie-tabs small{display:none}}
 @media(max-width:760px){
-  .ie-tabs {gap:.3rem;margin:1rem 0}
-  .ie-tabs button{flex-direction:column;padding:.58rem .12rem;gap:.2rem;border-radius:.6rem}
-  .ie-tabs b{font-size:.82rem}
+  .ie-tools nav {gap:.35rem 1em;font-size:clamp(14px,4vw,18px)}
+  .ie-save {font-size:clamp(13px,3.6vw,16px)}
+  .ie-tabs {grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.35fr);gap:clamp(4px,1.3vw,8px);margin:1rem 0}
+  .ie-tabs button {flex-direction:column;padding:10px 2px;gap:5px;border-radius:.6rem}
+  .ie-tabs b{font-size:clamp(13px,3.9vw,17px);white-space:nowrap;line-height:1.35}
   .ie-tabs svg{width:18px;height:18px}
   .ie-layout {display:block}
   .ie-index {position:static}
   .ie-questions {display:flex;gap:.4rem;overflow-x:auto;margin:.8rem 0 .4rem;scrollbar-width:thin;padding-bottom:.32rem}
   .ie-questions button {white-space:nowrap;display:flex;flex-shrink:0;border:var(--border);padding:.5rem .72rem}
   .ie-guide {border:0;padding:.3rem 0 .88rem}
+  .ie-paper {padding:clamp(12px,4vw,23px)}
   .ie-paper h2 {font-size:1.21em}
   .ie-prompt {font-size:1em}
-  .ie-prompt p:first-child:not(:only-child),.ie-model {padding:.8rem .9rem}
+  .ie-prompt p:first-child:not(:only-child),.ie-model {padding:.8em .9em}
   .ie-options {gap:.45rem}
   .ie-options label span {font-size:.78rem;padding:.65rem .7rem}
   .ie-actions button,.ie-pager button {padding:.55rem .62rem;font-size:.83rem}
   .ie-actions {gap:.4rem}
-  .ie-kicker {gap:.2rem}
-  .ie-kicker>span {font-size:.72rem}
-  .ie-kicker button {font-size:.78rem}
+  .ie-kicker {gap:.2rem;font-size:clamp(12px,3.4vw,16px)}
+  .ie-kicker>span,.ie-kicker button {font-size:inherit}
+  .ie-kicker button {padding:8px}
 }
