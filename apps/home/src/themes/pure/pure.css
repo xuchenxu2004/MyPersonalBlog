@@ -142,6 +142,7 @@ button, summary { cursor: pointer; font: inherit; color: inherit; }
 @media (max-width: 720px) {
   .site-header { gap: .4rem; min-height: 3.8rem; }
   .header-controls { gap: 0; }
+  .language-switch { padding-inline: 0; white-space: nowrap; }
   .language-switch svg { display: none; }
   .wordmark { font-size: clamp(.81rem,3.7vw,1.05rem); }
   .icon-button, .search-button, .language-switch { min-height: 44px; width: clamp(34px,10vw,44px); justify-content: center; }
