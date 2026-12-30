@@ -1,4 +1,4 @@
-# Xu. Web Clipper 收藏模板
+# XUCHENXU2004 Web Clipper 收藏模板
 
 这两个 JSON 文件是为当前 Xu's Vault 设计的 Obsidian 官方 Web Clipper 导入模板。它们不会安装浏览器扩展，也不包含账号凭证或私人笔记。
 
@@ -11,7 +11,7 @@
 
 1. 在 Chrome 打开 [官方扩展页](https://chromewebstore.google.com/detail/obsidian-web-clipper/cnjifjpddelmedmihgijeibhnjfabmlf)，确认由 obsidian.md 发布；安装前阅读 Chrome 的权限提示。
 2. 打开 Web Clipper → Settings（设置）→ General（常规），在 Vaults（仓库列表）中添加 `Xu's Vault`。选择它作为保存目标。
-3. 进入任一模板设置，点击 Import（导入），分别选本目录中的两个 JSON 文件。将「Xu. 快速收藏」拖到模板列表首位作为无匹配规则时的默认模板。
+3. 进入任一模板设置，点击 Import（导入），分别选本目录中的两个 JSON 文件。将「XUCHENXU2004 快速收藏」拖到模板列表首位作为无匹配规则时的默认模板。
 4. 保持 Interpreter（解释器/AI 模型）关闭；模板使用本地网页变量而非外部模型。
 5. 打开一篇普通公开网页，在剪藏弹窗检查标题、原始链接、目标仓库以及 `00-Inbox`，再点击 Add to Obsidian。首次可能需要确认打开 Obsidian 应用的浏览器提示。
 

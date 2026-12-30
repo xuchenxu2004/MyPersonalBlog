@@ -4,7 +4,7 @@ import Search from 'virtual:starlight/components/Search';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 import NovaMobileMenuToggle from 'starlight-theme-nova/components/MobileMenuToggle.astro';
 import ReadingSettings from './ReadingSettings.astro';
-import { sectionLinks, knowledgeTitle, portalLinks } from '../lib/navigation.mjs';
+import { sectionLinks, knowledgeTitle, ownerName, portalLinks } from '../lib/navigation.mjs';
 import { normalized, nodeFor } from '../lib/catalog';
 const route = Astro.locals.starlightRoute;
 const id = normalized(route.id);
@@ -16,7 +16,7 @@ const active = (link: string) => normalized(link) === id ||
 const { nova = true } = Astro.props;
 ---
 <div class:list={['kb-header', { 'kb-header-classic': !nova }]} data-pagefind-ignore>
-  <a class="kb-brand" href="/" aria-label={knowledgeTitle}><span class="kb-brand-name">XUCHENXU2004</span><span class="kb-brand-label">知识库</span></a>
+  <a class="kb-brand" href="/" aria-label={knowledgeTitle}><span class="kb-brand-name">{ownerName}</span><span class="kb-brand-label">知识库</span></a>
   <nav class="kb-primary-nav" aria-label="站点导航">
     {sectionLinks.map(({label,link}) => <a href={link} aria-current={active(link) ? (normalized(link) === id ? 'page' : 'location') : undefined}>{label}</a>)}
   </nav>

@@ -1,4 +1,5 @@
-export const knowledgeTitle = 'XUCHENXU2004 知识库';
+export const ownerName = 'XUCHENXU2004';
+export const knowledgeTitle = ownerName + ' 知识库';
 
 // Shared by the Starlight config and the rendered pages.
 export function portalLinks(env, dev = false) {

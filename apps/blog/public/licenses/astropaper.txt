@@ -1,5 +1,5 @@
 AstroPaper — https://github.com/satnaing/astro-paper
-Layout, components and styles adapted for the Xu. blog.
+Layout, components and styles adapted for the XUCHENXU2004 blog.
 
 MIT License
 

@@ -1,6 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { imageMetadata } from 'astro/assets/utils';
+import { ownerName } from '../src/lib/navigation.mjs';
+
+// Keep shared section links stable when the site owner's display name changes.
+const reviewAnchors = new Map([
+  [`七、与 ${ownerName} 个人站点对比`, '七与-xu-个人站点对比'],
+  [`八、对 ${ownerName} 站点的优化建议`, '八对-xu-站点的优化建议'],
+]);
 
 // Public images bypass Astro's image component. Reserve their actual aspect ratio
 // before the browser downloads them, including diagrams used in long articles.
@@ -26,6 +33,13 @@ export function remarkKnowledgeLinks() {
     const relative = offset < 0 ? '' : filename.slice(offset + marker.length);
     const images = [];
     function visit(node) {
+      if (relative === 'topics/engineering/web-development/lave-fun-review.md' && node.type === 'heading' && node.depth === 2) {
+        const id = reviewAnchors.get(node.children[0]?.value);
+        if (id) {
+          node.data ??= {};
+          node.data.hProperties = { ...node.data.hProperties, id };
+        }
+      }
       if (node.type === 'image' && node.url.startsWith('/media/')) images.push(sizeImage(node));
       // Render collapsible Markdown without author-supplied HTML or event attributes.
       if (node.type === 'containerDirective' && node.name === 'details') {

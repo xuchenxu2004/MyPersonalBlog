@@ -740,7 +740,7 @@ function navigate(view) {
   const [title,description,panel] = views[view];
   $('view-title').textContent=title;
   $('view-description').textContent=description;
-  document.title=title+' · Xu. Studio';
+  document.title=title+' · XUCHENXU2004 Studio';
   for(const id of panelIds)$(id).hidden=id!==panel;
   for(const link of document.querySelectorAll('.studio-menu [data-view]')){
     const active=link.dataset.view===view || (link.dataset.view==='articles'&&panel==='articles-panel') || (link.dataset.view==='maintenance'&&['media','themes','publish','settings'].includes(view));

@@ -10,7 +10,8 @@ interface Props {
   description?: string;
   section?: 'home' | 'resources' | 'collections' | 'archive';
 }
-const { title, description = 'XUCHENXU2004 的个人数字空间', section = 'home' } = Astro.props;
+const owner = 'XUCHENXU2004';
+const { title, description = `${owner} 的个人数字空间`, section = 'home' } = Astro.props;
 const sections = [
   { label: '资源目录', compact: '目录', href: '/resources/', key: 'resources' },
   { label: '专题合集', compact: '专题', href: '/collections/', key: 'collections' },
@@ -31,7 +32,7 @@ const nav = [
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <meta name="description" content={description}/>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"/>
-  <title>{title} · XUCHENXU2004</title>
+  <title>{title} · {owner}</title>
   <script is:inline>
     try {
       const saved = localStorage.getItem('xu-content-theme');
@@ -43,9 +44,9 @@ const nav = [
   <a href="#main" class="skip">跳到正文</a>
   <header class="header">
     <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="XUCHENXU2004 信息库首页" aria-current={section === 'home' ? 'page' : undefined}>
+      <a class="brand" href="/" aria-label={`${owner} 信息库首页`} aria-current={section === 'home' ? 'page' : undefined}>
         <img src="/favicon.svg" alt="" width="30" height="30"/>
-        <span>XUCHENXU2004</span>
+        <span>{owner}</span>
       </a>
       <nav class="info-nav" aria-label="信息库导航">
         {sections.map(item => (
@@ -73,7 +74,7 @@ const nav = [
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1"><slot/></main>
-  <footer class="wrap footer"><span>© {new Date().getFullYear()} XUCHENXU2004</span><a href="https://github.com/xuchenxu2004">GitHub ↗</a></footer>
+  <footer class="wrap footer"><span>© {new Date().getFullYear()} {owner}</span><a href="https://github.com/xuchenxu2004">GitHub ↗</a></footer>
   <script>
     const sites = document.querySelector<HTMLDetailsElement>('.sites')!;
     function closeOutside(event: Event) {

@@ -1,10 +1,12 @@
 import type { SiteConfig } from "../types/config";
 
+export const OWNER_NAME = "XUCHENXU2004";
+
 // 定义站点语言
 const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 
 export const siteConfig: SiteConfig = {
-	title: "XUCHENXU2004",
+	title: OWNER_NAME,
 	subtitle: "生活记录、技术实践与思考",
 	siteURL: "https://blog.xuchenxu2004.com/", // 请替换为你的站点URL，以斜杠结尾
 	siteStartDate: "2026-12-22", // 站点开始运行日期，用于站点统计组件计算运行天数
@@ -35,7 +37,7 @@ export const siteConfig: SiteConfig = {
 		// 显示模式："text-icon" 显示图标+文本，"logo" 仅显示Logo
 		mode: "text-icon",
 		// 顶栏标题文本
-		text: "XUCHENXU2004",
+		text: OWNER_NAME,
 		// 顶栏标题图标路径，默认使用 public/assets/home/home.webp
 		icon: "/xu-preview.svg",
 		// 网站Logo图片路径
@@ -152,7 +154,7 @@ export const siteConfig: SiteConfig = {
 
 		homeText: {
 			enable: true,
-			title: "XUCHENXU2004",
+			title: OWNER_NAME,
 			switchable: true,
 
 			subtitle: ["记录生活，也记录思考。"],

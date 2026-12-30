@@ -18,11 +18,11 @@ function workspace(t) {
 function buildFixture(theme, directory) {
   assert.equal(theme, 'mizuki');
   const pages = {
-    'index.html': '<title>Xu - Blog</title><main id="main-grid"></main>',
+    'index.html': '<title>XUCHENXU2004 - Blog</title><main id="main-grid"></main>',
     'archive/index.html': '归档',
     'nav/index.html': '快捷导航',
     'pagefind/pagefind.js': '/* test */',
-    'posts/first/index.html': '<title>知识 &amp; 学习 - Xu</title><h1>站点横幅</h1>',
+    'posts/first/index.html': '<title>知识 &amp; 学习 - XUCHENXU2004</title><h1>站点横幅</h1>',
   };
   for (const [path, html] of Object.entries(pages)) {
     mkdirSync(join(directory, dirname(path)), { recursive: true });

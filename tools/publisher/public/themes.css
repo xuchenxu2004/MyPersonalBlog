@@ -33,7 +33,12 @@ header { background: var(--panel); border-bottom: 1px solid var(--line); }
 .bar, .title-row, .actions, #controls, .switch, label, .caption, footer { display: flex; align-items: center; gap: .8rem; }
 .bar { height: 68px; gap: 1rem; }
 .brand { color: var(--ink); font-size: 1.85rem; letter-spacing: -.075em; font-weight: 800; }
-.brand span { color: var(--accent); }
+@media (max-width: 520px) {
+  .bar { flex-wrap: wrap; height: auto; padding-block: .75rem; gap: .4rem .8rem; }
+  .brand { font-size: 1.25rem; letter-spacing: -.04em; }
+  .product { padding-left: .8rem; }
+  #local { margin-left: 0; }
+}
 .product { font-size: .96rem; border-left: 1px solid var(--line); padding-left: 1rem; font-weight: 600; }
 #local { margin-left: auto; color: var(--subtle); font-size: .88rem; }
 #local::before { content: ''; display: inline-block; vertical-align: .1rem; width: .47rem; height: .47rem; margin-right: .55rem; background: #339875; border-radius: 50%; }

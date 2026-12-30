@@ -143,7 +143,7 @@ test('end-to-end route requires owner, review and same-origin. Only exact previe
 test('中文、英文首页与发布台使用同一显示名', () => {
   const readPage = path => readFileSync(new URL('../dist/' + path + 'index.html', import.meta.url), 'utf8');
   const name = readPage('').match(/<title>([^<]+) · 个人主页<\/title>/)?.[1];
-  assert.ok(name);
+  assert.equal(name, 'XUCHENXU2004');
   for (const path of ['', 'en/']) {
     const page = readPage(path);
     const heading = page.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1];

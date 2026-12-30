@@ -56,6 +56,13 @@ test('首页按检索、最近收录、分类浏览组织，空分类和空专�
   }
 });
 
+test('所有信息库页面使用正确的站点品牌全称', () => {
+  for (const page of pages) {
+    const html = readFileSync(join(dist, page), 'utf8');
+    assert.match(html, /<title>[^<]* · XUCHENXU2004<\/title>/, page);
+  }
+});
+
 test('每页只有一个主标题，资源条目同时保留站内详情和独立原站链接', () => {
   for (const page of pages) {
     const html = readFileSync(join(dist, page), 'utf8');

@@ -6,7 +6,7 @@ export function pagePath(lang: Locale, page: Page = 'home') {
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export const site = {
-  name: 'XUCHENUXU2004',
+  name: 'XUCHENXU2004',
   github: 'https://github.com/xuchenxu2004',
   source: 'https://github.com/xuchenxu2004/MyPersonalBlog',
   knowledge: import.meta.env.PUBLIC_KNOWLEDGE_URL ||

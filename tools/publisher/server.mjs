@@ -189,4 +189,4 @@ export async function handlePublisherRequest(req, res) {
   }
 }
 
-if (import.meta.main) http.createServer(handlePublisherRequest).listen(PORT, '127.0.0.1', () => console.log('Xu. 本地内容发布台：' + ORIGIN + '/\n仅本机可访问。保存只写本机，确认发布后推送至 GitHub main。'));
+if (import.meta.main) http.createServer(handlePublisherRequest).listen(PORT, '127.0.0.1', () => console.log('XUCHENXU2004 本地内容发布台：' + ORIGIN + '/\n仅本机可访问。保存只写本机，确认发布后推送至 GitHub main。'));
