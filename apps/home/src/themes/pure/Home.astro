@@ -20,7 +20,7 @@ const cover = wallpapers[0];
   <main id="main" class="wrap pure-main home-main">
     <header id="home" class="profile-heading">
       <div id="about">
-        <h1>{zh ? '你好，我是 ' : 'Hi, I’m '}<em>Xu</em>{zh ? '。' : '.'}</h1>
+        <h1>{zh ? '你好，我是 ' : 'Hi, I’m '}<em>{site.name}</em></h1>
         <p>{zh ? '我在这里写建站笔记，记录和朋友一起搭服务器、造工厂的过程。离开电脑时，喜欢骑车和拍照。' : 'I write about building websites and running a Minecraft server with friends. Away from my desk, I ride bikes and take photos.'}</p>
         <div class="profile-links">
           <a href={pagePath(lang, 'about')}>{t.moreAbout}<Icon name="right" size={16}/></a>
