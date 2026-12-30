@@ -39,7 +39,7 @@ button:not(.button):hover, a:not(.button):hover { text-decoration: underline; te
 .primary:hover { background: var(--accent); }
 .wrap { margin: auto; width: min(100% - 4rem, 80rem); }
 .top, .bar, .actions, nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.top { min-height: 5rem; }
+.top { min-height: 5rem; flex-wrap: wrap; padding-block: .6rem; }
 nav, .actions { gap: 1.25rem; font-size: .925rem; }
 nav a, nav button { color: var(--muted); gap: .2rem; }
 .brand { font-size: 1.27rem; letter-spacing: -.035em; font-weight: 600; color: var(--ink); gap: .65rem; }
@@ -52,11 +52,11 @@ nav a, nav button { color: var(--muted); gap: .2rem; }
   background: var(--paper); border-radius: 1rem; box-shadow: var(--shadow); border: 1px solid var(--line);
 }
 .cover {
-  min-height: 29rem; display: flex; flex-flow: column; justify-content: flex-end;
+  min-height: 29rem; container-type: inline-size; display: flex; flex-flow: column; justify-content: flex-end;
   padding: 2.5rem; color: #fff;
   background: linear-gradient(transparent 43%, #0b1a2dbe), url('/wallpapers/preview-alpine.jpg') 30% center / cover;
 }
-.cover strong { font-size: clamp(2rem,5vw,3.75rem); line-height: 1.15; font-weight: 500; letter-spacing: -.06em; }
+.cover strong { font-size: min(11.5cqi, 3rem); line-height: 1.15; font-weight: 500; letter-spacing: -.06em; }
 .cover span { color: #dfe7f1; font-size: .94rem; letter-spacing: .045em; margin-top: .4rem; }
 .sign-in { display: flex; flex-flow: column; justify-content: center; padding: clamp(2rem, 4.3vw, 4rem); }
 .sign-in h1 { font-size: 1.85rem; margin-bottom: .6rem; }
@@ -157,7 +157,6 @@ dialog button { font-size: .92rem; }
   .gate { min-height: calc(100svh - 4rem); padding: 1rem 0 4rem; }
   .gate-card { max-width: 25rem; grid-template-columns: 1fr; }
   .cover { min-height: 12.5rem; padding: 1.5rem; background-position: center; }
-  .cover strong { font-size: 2.4rem; }
   .sign-in { padding: 1.65rem; }
   .sign-in h1 { font-size: 1.5rem; }
   .sign-in .button { margin-top: 1.4rem; }
@@ -166,7 +165,7 @@ dialog button { font-size: .92rem; }
   .tools { align-items: flex-start; flex-direction: column; gap: .65rem; }
   .tools .actions { width: 100%; }
   .confirm { align-items: stretch; flex-direction: column; }
-  .brand { font-size: 1.1rem; gap: .4rem; }
+  .brand { font-size: clamp(.9rem, 4vw, 1.1rem); gap: .4rem; }
   .brand img { width: 26px; height: 26px; }
   .publish-bar { padding: .65rem; }
   #draft, .confirm span { font-size: .8rem; }
