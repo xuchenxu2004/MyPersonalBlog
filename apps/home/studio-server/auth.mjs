@@ -120,7 +120,7 @@ async function revoke(env, token) {
     return false;
   }
 }
-async function login(env) {
+async function login(env, ielts) {
   const state = base64url(random(32));
   const verifier = base64url(random(32));
   const digest = await crypto.subtle.digest('SHA-256', encoder.encode(verifier));
@@ -129,7 +129,7 @@ async function login(env) {
     code_challenge: base64url(new Uint8Array(digest)), code_challenge_method: 'S256',
   });
   return seal(redirect('https://github.com/login/oauth/authorize?' + query),
-    env, FLOW, { state, verifier }, 600);
+    env, FLOW, { state, verifier, ielts }, 600);
 }
 async function callback(request, env) {
   const params = new URL(request.url).searchParams;
@@ -155,7 +155,9 @@ async function callback(request, env) {
     await checkOwner(token);
     const seconds = Math.min(data.expires_in ?? 28800, 28800);
     if (!Number.isSafeInteger(seconds) || seconds < 1) throw Error('无效的令牌有效期。');
-    return await seal(setCookie(redirect(STUDIO), FLOW), env, SESSION, { token }, seconds);
+    // Only allow the fixed reader destination recorded before GitHub login.
+    const destination = flow.ielts === true ? 'https://lib.xuchenxu2004.com/cambridge-ielts#private' : STUDIO;
+    return await seal(setCookie(redirect(destination), FLOW), env, SESSION, { token }, seconds);
   } catch (error) {
     if (token) await revoke(env, token);
     return failure(error instanceof Response && error.status === 403 ? 'denied' : 'failed');
@@ -198,5 +200,5 @@ export async function handleAuth(request, env, action) {
     }
   }
   if (!enabled) return json({ error: '站长登录尚未启用。' }, 503);
-  return action === 'login' ? login(env) : callback(request, env);
+  return action === 'login' ? login(env, new URL(request.url).searchParams.get('from') === 'ielts') : callback(request, env);
 }
