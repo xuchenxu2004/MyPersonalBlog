@@ -161,3 +161,41 @@ test('logout still clears both cookies if GitHub cannot revoke the token', async
   assert.deepEqual(await result.json(), { authenticated: false, revoked: false });
   assert.equal(result.headers.getSetCookie().filter(c => c.endsWith('Max-Age=0')).length, 2);
 });
+
+test('private IELTS returns only a selected volume to the authenticated production library', async t => {
+  const { onRequest } = await import('../functions/studio/api/[action].js');
+  const github = mockGitHub(t);
+  const library = 'https://lib.xuchenxu2004.com';
+  const login = await handleAuth(request('login?from=ielts&next=https://example.com/'), env, 'login');
+  const result = await finish({cookie:login.headers.get('set-cookie').split(';')[0],
+    state:new URL(login.headers.get('location')).searchParams.get('state')});
+  assert.equal(result.headers.get('location'),library + '/cambridge-ielts#private');
+  const cookie = result.headers.getSetCookie().find(s => s.startsWith('__Host-xu-studio=')).split(';')[0];
+  const settings = {...env};
+  const read = (query = '', session = cookie, origin = library, method = 'GET', action = 'ielts') =>
+    onRequest({request:new Request(api + action + query, {method,headers:{cookie:session,origin,
+      'Sec-Fetch-Site':'same-site'}}),env:settings,params:{action}});
+  assert.equal((await read('?book=4','')).status,401);
+  assert.equal((await read('',cookie,'https://example.com')).headers.has('Access-Control-Allow-Origin'),false);
+  assert.equal((await read('',cookie,library,'POST')).status,403);
+  assert.equal((await read('',cookie,library,'GET','catalog')).status,403);
+  assert.equal((await read('?book=22')).status,400);
+  assert.equal((await read('?book=4')).status,503);
+  assert.deepEqual(await (await read()).json(),{authenticated:true});
+  for(let b = 4; b <= 21; b++){
+    const guide = [18,19].includes(b);
+    const ids = Array.from({length:guide ? 18 : 17}, (_,i) => ('book-'+b+'-item-'+i).padEnd(33,'x'));
+    const key = 'IELTS_DRIVE_' + (1 + Math.floor((b-4)/6));
+    settings[key] = [settings[key],ids.join('.')].filter(Boolean).join(':');
+    const res = await read('?book='+b);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'),library);
+    assert.equal(res.headers.get('Access-Control-Allow-Credentials'),'true');
+    assert.match(res.headers.get('Cache-Control'),/no-store/);
+    assert.deepEqual(await res.json(),{book:String(b),pdf:ids[0],guide:guide?ids[1]:null,parts:ids.slice(-16)});
+  }
+  github.user = {...user,id:1};
+  assert.equal((await read('?book=19')).status,403);
+  github.user = user;
+  github.revoked = true;
+  assert.equal((await read('?book=19')).status,401);
+});
