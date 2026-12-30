@@ -10,7 +10,7 @@ publication: published
 
 # 剑桥雅思 10–21｜分册书目、听力原文与答案页码
 
-[雅思资料库](./index.md) · [剑桥英语官方备考资料](https://www.cambridgeenglish.org/exams-and-tests/ielts/preparation/) · [评分标准](./criteria.md)
+[雅思资料库](./index.md) · [剑桥雅思 4–21 真题与听力索引](/cambridge-ielts.html) · [剑桥英语官方备考资料](https://www.cambridgeenglish.org/exams-and-tests/ielts/preparation/) · [评分标准](./criteria.md)
 
 **查书先看三个标记。** 例如「剑 20 A Test 3」指第 20 册学术类的第三套。A 是 Academic，G 或 GT 是 General Training。同册两类的阅读、写作材料不同，答案页码也可能不同。
 
