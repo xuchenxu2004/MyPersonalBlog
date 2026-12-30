@@ -1,5 +1,6 @@
 ---
 import Icon from '../../components/Icon.astro';
+import { site } from '../../lib/site';
 import '../../studio/studio.css';
 ---
 <!doctype html>
@@ -11,13 +12,13 @@ import '../../studio/studio.css';
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Xu. Studio · 内容发布台</title>
+    <title>{site.name} Studio · 内容发布台</title>
     <script is:inline src="/studio/markdown-it.min.js" defer></script>
     <script src="../../studio/client.js"></script>
   </head>
   <body>
     <header class="top wrap">
-      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30" /> Xu. Studio</a>
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30" /> {site.name} Studio</a>
       <nav>
         <a href="/"><Icon name="left" size={16} /> 个人主页</a>
         <button id="logout" type="button" hidden>退出登录</button>
@@ -27,7 +28,7 @@ import '../../studio/studio.css';
       <section class="gate" id="gate" aria-labelledby="welcome">
         <div class="gate-card">
           <div class="cover">
-            <strong>Xu. Studio</strong>
+            <strong>{site.name}<br/>Studio</strong>
             <span>xuchenxu2004.com</span>
           </div>
           <div class="sign-in">
