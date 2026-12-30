@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src blob:; object-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://xuchenxu2004.com/studio/api/ielts; frame-src blob: https://drive.google.com; object-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>剑桥雅思 4–21 · 真题与听力索引 | 雅思资料库</title>
 <meta name="description" content="检索剑桥雅思 4–21 学术类 72 套题的四科页码、听力原文、答案与写作示例。可在浏览器中打开自有 PDF 和分段音频。">
 <style>
@@ -37,12 +38,26 @@ body{font-size:15px}button{appearance:none}header{padding:22px 0 16px}header h1{
 @media(max-width:1099px){td.tracks{grid-column:1/-1;padding:2px 0 5px;border:0}.parts button{flex:1}.tracks button:before{content:"Part "}.guide{grid-column:1/-1;border:0;padding:0}.guide:not(:has(button)){display:none}.guide button{width:100%}td.topic small{display:block;margin:0}.controls select,.controls input{font-size:16px}}
 @media(max-width:620px){#refs{flex-wrap:nowrap;overflow-x:auto}#refs button{white-space:nowrap}#deck{gap:5px}#deck #audio{flex:1 0 100%;order:-1}.dialogbar .action,.dialogbar a{font-size:13px;padding:5px 8px}#deck .parts{flex:1 1 150px}#feedback{font-size:12px}#segment{display:none}#reader .dialogbar{gap:6px}#missing div{padding:5px 0}#note{line-height:1.5}.top b{letter-spacing:.06em;font-size:12px}}
 .parts button.added{background:#e3effa;border:1px solid #a9c6df;color:#14557c}.parts button.added[aria-pressed=true]{background:#184e77;color:white}#missing a,#feedback a{padding:0;border:0;background:none;color:#12567c;text-decoration:underline;min-height:0}#feedback a{margin-left:8px}#missing{gap:10px}#missing div{line-height:1.9}#missing a{display:inline-block;margin:0 10px 0 0}details{background:#eaf2f8}details summary{color:#174e73}.top a,.topic a{display:inline-block;min-height:0;padding:0;border:none;background:transparent;text-decoration:underline;text-underline-offset:3px;color:#105e54}.topic a{margin-top:4px;font-size:13px}#external{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#external a{display:inline-block}#emptyBook{min-height:220px;text-align:center}.club button{font-size:14px}@media(max-width:620px){.top b{display:none}.top{gap:6px}.club button{padding:6px 9px}#emptyBook{padding:10px}#external a{font-size:13px}.dialogbar a{min-height:0}}
+#cloudInfo{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#e6f3eb;border-radius:9px;padding:10px 14px;margin:0 0 10px;color:#105e54}
+#cloudInfo span{flex:1 1 240px}
+#cloudInfo .action,#cloudInfo a,#account,#soundLink{font-size:14px;padding:5px 9px;min-height:34px}
+#cloudSound{border:0;flex:1 1 350px;height:130px;min-width:0;max-width:100%;background:#242424;border-radius:8px}
+#reader.cloud :is(#pick,#replace,#audio,#speed,#deck label){display:none}
+#reader.cloud #refs{flex-wrap:nowrap;overflow:auto}
+#reader.cloud #refs button{white-space:nowrap}
+#reader.cloud #frame{min-height:310px}
+#reader.cloud #deck{padding-block:6px}
+@media(max-width:720px){#cloudSound{flex-basis:100%;height:125px}#reader.cloud .dialogbar strong{width:100%;font-size:15px}#reader.cloud #source{font-size:13px}#reader.cloud .dialogbar{padding:6px 12px}#reader.cloud .dialogbar strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head><body><main>
 <div class="top"><a href="/topics/learning/ielts/">← 雅思资料库</a><b><i class="icon"></i>IELTS / ACADEMIC</b><span>18 册　·　72 套　·　288 段听力索引</span></div>
 <header><div><h1>剑桥雅思 <em>4–21</em>　真题与听力</h1><p>点页码查题和答案，点 1–4 选择听力分段。蓝色数字附在线来源。</p></div>
-<div class="club"><button id="load" class="action primary">选择 PDF 或 ZIP</button><button class="action" id="folderBtn">选择听力文件夹</button><button id="forget" class="action" hidden>断开</button></div></header>
+<div class="club"><button id="connect" class="action primary">站长登录 · 私人云端</button><button id="load" class="action">选择 PDF 或 ZIP</button><button class="action" id="folderBtn">选择听力文件夹</button><button id="forget" class="action" hidden>断开</button></div></header>
 <input id="choose" type="file" multiple accept=".pdf,.zip,.mp3,.mp4,.m4a" hidden><input id="folder" type="file" multiple webkitdirectory hidden>
+<div id="cloudInfo" hidden><span id="cloudStatus" role="status"></span>
+<select id="account" aria-label="选择浏览器中登录的 Google 账号"><option value="">Google 默认账号</option><option value="0">Google 账号 1</option><option value="1">Google 账号 2</option><option value="2">Google 账号 3</option><option value="3">Google 账号 4</option></select>
+<a href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">登录 Google ↗</a>
+<a href="https://xuchenxu2004.com/studio/" target="_blank" rel="noopener noreferrer">管理登录 ↗</a></div>
 <p id="note" role="status">可直接查页码和分套导读。阅读原书或播放本地录音时，请选择自己的文件。</p>
 <p id="notice" role="status"></p>
 <details><summary>补充录音与来源　·　7 册 19 套，共 30 段</summary>
@@ -132,9 +147,10 @@ body{font-size:15px}button{appearance:none}header{padding:22px 0 16px}header h1{
 <div id="refs" aria-label="切换题目、答案和精讲"></div>
 <div id="source" role="status"></div>
 <iframe hidden id="frame" title="原书与精讲"></iframe>
-<div id="emptyBook"><p id="bookStatus"></p><button type="button" class="action" id="attach">指定本册 PDF</button><input id="manualBook" type="file" accept=".pdf" hidden>
+<div id="emptyBook"><p id="bookStatus"></p><button id="cloudPick" class="action primary">站长登录 · 打开云端资料</button><button type="button" class="action" id="attach">指定本册 PDF</button><input id="manualBook" type="file" accept=".pdf" hidden>
 <div id="external"><a target="_blank" rel="noopener noreferrer" id="practice" href="https://eol.nju.edu.cn/ielts/">南京大学自测 · 剑 4–17 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://ieltscat.xdf.cn/intensive/intensiveList">新东方精听 ↗</a><a href="/topics/learning/ielts/books/">分册书目与配套资源</a></div></div>
 <div id="deck"><span id="segment">听力</span><div id="buttons" class="parts" aria-label="选择听力分段"></div>
+<a id="soundLink" hidden target="_blank" rel="noopener noreferrer">单独听 ↗</a><iframe hidden title="私人听力播放器" referrerpolicy="no-referrer" id="cloudSound"></iframe>
 <audio controls id="audio" preload="metadata"></audio>
 <select id="speed" aria-label="播放速度"><option value=".75">0.75×</option><option value=".9">0.9×</option><option value="1" selected>1.0×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
 <label><input type="checkbox" id="auto" style="min-height:0"> 连播</label>
@@ -185,6 +201,68 @@ function filterRows(){
 }
 vol.onchange=mode.onchange=query.oninput=filterRows;
 el('reset').onclick=()=>{query.value=vol.value=mode.value='';filterRows();query.focus()};
+const studio='https://xuchenxu2004.com/studio/api/';
+const connect=el('connect'), cloudSound=el('cloudSound'), soundLink=el('soundLink');
+let online=false, volume=null, pending=0, expiration;
+function remember(name,value){
+ try{if(value===undefined)return sessionStorage.getItem(name);
+  if(value===null)sessionStorage.removeItem(name);else sessionStorage.setItem(name,value);
+ }catch{}
+}
+el('account').value=remember('ieltsAccount')||'';
+el('account').onchange=()=>remember('ieltsAccount',el('account').value);
+function drive(id,mode){
+ const account=el('account').value;
+ return 'https://drive.google.com/file/d/'+id+'/'+mode+(account?'?authuser='+account:'');
+}
+async function cloudRequest(n){
+ const res=await fetch(studio+'ielts'+(n?'?book='+n:''),{credentials:'include',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+ if(res.status===401||res.status===403)return null;
+ if(!res.ok)throw Error();
+ return res.json();
+}
+function setOnline(active,msg=''){
+ online=active;connect.disabled=false;
+ connect.textContent=active?'断开私人云端':'站长登录 · 私人云端';
+ el('cloudInfo').hidden=!active;
+ el('cloudStatus').textContent=active?'站长已登录 · 请选择套题。Google 云端硬盘仅允许资料所有者查看。':'';
+ remember('ieltsOnline',active?'1':null);
+ status(msg);
+}
+function lockReader(){
+ ++pending;clearTimeout(expiration);
+ if(volume){clearPage();clearSound();volume=null;dialog.close()}
+ dialog.classList.remove('cloud');
+}
+function disconnect(msg){
+ lockReader();setOnline(false,msg);
+}
+async function connectDrive(interactive,selection){
+ const ticket=++pending;
+ connect.disabled=true;el('notice').textContent='正在确认站长身份…';
+ try{
+  const session=await cloudRequest();
+  if(ticket!==pending)return;
+  if(!session?.authenticated){
+   if(interactive){
+    remember('ieltsResume',selection?JSON.stringify(selection):null);
+    location.assign(studio+'login?from=ielts');return;
+   }
+   setOnline(false,'登录已过期，请重新登录。');return;
+  }
+  setOnline(true);
+  if(selection&&Object.hasOwn(sets,selection[0])&&Number.isInteger(selection[1])&&selection[1]>=0&&
+   selection[1]<(guides[selection[0].split('-')[0]]?12:8)&&Number.isInteger(selection[2])&&selection[2]>=0&&selection[2]<=4)
+   enter(...selection);
+ }catch{if(ticket===pending)setOnline(false,'暂时无法确认站长身份，请重试。')}
+}
+connect.onclick=()=>online?disconnect('已断开阅读器。退出站长账号请前往发布台。'):connectDrive(true);
+el('cloudPick').onclick=()=>{
+ const selection=[key,reference,part];dialog.close();
+ dialog.addEventListener('close',()=>connectDrive(true,selection),{once:true});
+};
+window.addEventListener('pagehide',lockReader);
+window.addEventListener('pageshow',e=>{if(e.persisted&&online)connectDrive(false)});
 function status(msg=''){
  const pdfCount=Object.keys(books).filter(hasBook).length;
  const audioCount=Object.keys(tracks).filter(id=>files.has(id)||extraTracks.has(id)||(tracks[id].zip&&archives.has(id.split('-')[0]))).length;
@@ -192,7 +270,7 @@ function status(msg=''){
  for(const row of rows)row.classList.toggle('ready',!!hasBook(row.dataset.key.split('-')[0]));
  const linked=files.size||archives.size||extraTracks.size;
  el('note').textContent=(linked?'已选 '+pdfCount+' 册原书、'+audioCount+' 段录音。':'')+
- '可直接查页码和导读。阅读原书或播放录音请选自己的文件，文件只在浏览器中读取，不会上传。';
+ (online?'云端模式下直接点页码或听力分段。若提示无权限，请切换到拥有资料的 Google 账号。':'可直接查页码和导读。站长可在线阅读和听题，也可选择本机文件，文件不会上传。');
  el('notice').textContent=msg;
 }
 function cleanup(url){if(url.startsWith('blob:'))URL.revokeObjectURL(url)}
@@ -202,6 +280,7 @@ function clearPage(){
 }
 function clearSound(){
  turn++;audio.onended=audio.onerror=audio.ontimeupdate=null;audio.pause();audio.removeAttribute('src');audio.load();
+ cloudSound.hidden=soundLink.hidden=true;cloudSound.removeAttribute('src');soundLink.removeAttribute('href');
  cleanup(soundURL);soundURL='';
 }
 function button(label,attr,num,cls=''){
@@ -234,6 +313,17 @@ async function openPage(index){
  const guide=index>=8,page=guide?guides[book][test-1][index-8]:sets[key][2][index],id=(guide?'G':'B')+book;
  const label='剑 '+book+' · Test '+test+' · '+names[index]+'　/　PDF 第 '+page+' 页';
  el('source').textContent=label+(guide&&book==='18'?'　·　已计入第 177–178 页的重复扫描':'');
+ if(volume){
+  el('source').textContent+='　·　请在预览底部输入页码。若无法预览，请单独打开。';
+  if(openID!==id){
+   clearPage();openID=id;
+   const file=guide?volume.guide:volume.pdf;
+   el('emptyBook').hidden=true;frame.hidden=false;
+   frame.src=drive(file,'preview')+'#page='+page;
+   el('open').href=drive(file,'view');el('open').hidden=false;
+  }
+  return;
+ }
  if(openID===id&&pdfURL){showPage(pdfURL,page);return}
  clearPage();const ticket=mark;
  bookHint('正在读取本机资料…');
@@ -250,6 +340,13 @@ async function play(p,autoStart=true){
  clearSound();part=p;controls();const ticket=turn,id=key+'-'+part;
  const entry=tracks[id],attached=extraTracks.get(id)||files.get(id);
  const feedback=el('feedback');
+ if(volume){
+  const file=volume.parts[(test-(book==='12'?5:1))*4+p-1];
+  soundLink.href=drive(file,'view');cloudSound.src=drive(file,'preview');
+  soundLink.hidden=cloudSound.hidden=false;
+  feedback.textContent=entry.source?entry.edition+' · 补充录音，可能省略考试指令或停顿。':id==='14-2-4'?'请在 08:33 停止，跳过下一套重复录音。':'点击播放器开始听题。若无法播放，请点「单独听」。';
+  return;
+ }
  if(!entry&&!attached){feedback.textContent='缺第 '+part+' 段。可用「选择本段录音」临时补入。';return}
  feedback.textContent='正在准备第 '+p+' 段…';
  try{
@@ -289,7 +386,22 @@ async function play(p,autoStart=true){
   if(autoStart)await audio.play().catch(()=>{if(turn===ticket&&!audio.error)feedback.textContent='已准备好，请点击播放键开始。'});
  }catch(e){if(turn===ticket)feedback.textContent='读取录音失败。请解压后选择听力文件夹，或手动选择本段录音。'}
 }
-function enter(k,index,p){
+async function enter(k,index,p){
+ const ticket=++pending;
+ if(online){
+  connect.disabled=false;el('notice').textContent='正在打开私人资料…';
+  try{
+   const data=await cloudRequest(k.split('-')[0]);
+   if(ticket!==pending)return;
+   if(!data){disconnect('登录状态已失效，请重新登录。');return}
+   if(data.book!==k.split('-')[0]||data.parts?.length!==16)throw Error();
+   volume=data;dialog.classList.add('cloud');el('notice').textContent='';
+   expiration=setInterval(async()=>{
+    try{if(await cloudRequest())return}catch{}
+    if(ticket===pending)disconnect('无法确认登录状态，已关闭云端资料。');
+   },300000);
+  }catch{if(ticket===pending)el('notice').textContent='暂时无法打开这册资料，请重试。';return}
+ }
  key=k;book=key.split('-')[0];test=+key.split('-')[1];part=0;
  el('heading').textContent='剑 '+book+'　Test '+test+'　·　'+sets[k][0];el('feedback').textContent='';
  if(!dialog.open)dialog.showModal();
@@ -303,12 +415,13 @@ el('buttons').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.datase
 el('refs').onclick=e=>{const b=e.target.closest('button');if(b)openPage(+b.dataset.ref)};
 el('speed').onchange=()=>{audio.defaultPlaybackRate=audio.playbackRate=+el('speed').value};
 el('close').onclick=()=>dialog.close();
-dialog.onclose=()=>{clearPage();clearSound();key='';part=0};
+dialog.onclose=()=>{clearInterval(expiration);volume=null;dialog.classList.remove('cloud');clearPage();clearSound();key='';part=0};
 const pdfSizes=new Map(Object.entries(books).map(([n,b])=>[b.size,'B'+n]));
 for(const [id,b] of Object.entries(extra))pdfSizes.set(b.size,id);
 const trackSizes=new Map(Object.entries(tracks).map(([id,b])=>[b.size,id]));
 const zipSizes=new Map(Object.entries(data.archives).map(([n,s])=>[s,n]));
 async function register(input){
+ if(online&&input.files.length)disconnect('已切换到本机资料。');
  const inputList=Array.from(input.files);input.value='';let received=0;
  for(const f of inputList){
   const suffix=f.name.toLowerCase().split('.').pop();
@@ -351,5 +464,12 @@ el('forget').onclick=()=>{
  extraTracks.clear();files.clear();archives.clear();filterRows();status('已清除手动选择的文件。');
 };
 status();
+if(location.hash==='#private'){
+ history.replaceState(null,'',location.pathname);
+ let selection;
+ try{selection=JSON.parse(remember('ieltsResume'))}catch{}
+ remember('ieltsResume',null);
+ connectDrive(false,Array.isArray(selection)&&selection.length===3?selection:null);
+}else if(remember('ieltsOnline')==='1')connectDrive(false);
 
 </script></body></html>
