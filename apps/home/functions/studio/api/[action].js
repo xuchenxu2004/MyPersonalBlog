@@ -49,8 +49,37 @@ async function review(token, head, plan, proof) {
   return crypto.subtle.verify('HMAC',key,signature,encoder.encode(data));
 }
 
+// Read-only exception for the production library. No Studio token crosses origins.
+async function privateReader(request, env) {
+  const origin = 'https://lib.xuchenxu2004.com';
+  if (request.headers.get('Origin') !== origin || request.method !== 'GET')
+    return failure('仅允许知识库读取。',403);
+  const send = (body, status = 200) => Response.json(body,{status,headers:{
+    ...headers, 'Access-Control-Allow-Origin':origin, 'Access-Control-Allow-Credentials':'true',
+    Vary:'Origin, Cookie', 'Cross-Origin-Resource-Policy':'same-site',
+  }});
+  try {
+    await requireOwner(request,env);
+  } catch (error) {
+    return send({authenticated:false},error instanceof Response ? error.status : 502);
+  }
+  const value = new URL(request.url).searchParams.get('book');
+  if (value === null) return send({authenticated:true});
+  if (!/^(?:[4-9]|1\d|2[01])$/.test(value)) return send({error:'册号无效'},400);
+  // Each production secret covers six consecutive books, separated by colons.
+  // A book holds period-separated Drive IDs: PDF, optional guide, 16 sections.
+  const offset = Number(value) - 4;
+  const group = env['IELTS_DRIVE_' + (1 + Math.floor(offset / 6))];
+  const ids = group?.split(':')[offset % 6]?.split('.') || [];
+  const guide = value === '18' || value === '19';
+  if (ids.length !== (guide ? 18 : 17) || ids.some(id => !/^[\w-]{20,80}$/.test(id)))
+    return send({error:'本册尚未配置'},503);
+  return send({book:value, pdf:ids[0], guide:guide ? ids[1] : null, parts:ids.slice(-16)});
+}
+
 export async function onRequest({request,env,params}) {
   const action = params.action, method = request.method;
+  if (action === 'ielts') return privateReader(request,env);
   try {
     if (!['login','callback'].includes(action) && (request.headers.get('X-Xu-Studio') !== '1' ||
         !['same-origin', null].includes(request.headers.get('Sec-Fetch-Site'))))
