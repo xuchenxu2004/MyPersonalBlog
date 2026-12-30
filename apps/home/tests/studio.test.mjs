@@ -140,6 +140,21 @@ test('end-to-end route requires owner, review and same-origin. Only exact previe
   assert.equal(commit.fileChanges.additions[1].path,'apps/blog/public'+plan.images[0].url);
 });
 
+test('中文、英文首页与发布台使用同一显示名', () => {
+  const readPage = path => readFileSync(new URL('../dist/' + path + 'index.html', import.meta.url), 'utf8');
+  const name = readPage('').match(/<title>([^<]+) · 个人主页<\/title>/)?.[1];
+  assert.ok(name);
+  for (const path of ['', 'en/']) {
+    const page = readPage(path);
+    const heading = page.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1];
+    const wordmark = page.match(/<a\b[^>]*class="wordmark"[^>]*>([^<]+)<\/a>/);
+    assert.equal(heading?.match(/<(?:em|span)\b[^>]*>([^<]+)</)?.[1], name, '/' + path + ' 首页问候语');
+    assert.equal(wordmark?.[1], name, '/' + path + ' 导航显示名');
+    assert.ok(wordmark[0].includes('aria-label="' + name + '"'), '/' + path + ' 导航无障碍标签');
+  }
+  assert.ok(readPage('studio/').includes('<title>' + name + ' Studio · 内容发布台</title>'));
+});
+
 test('production assets expose only the page, assets and restricted API route',()=>{
   const dist = path => readFileSync(new URL('../dist/'+path,import.meta.url),'utf8');
   const html=dist('studio/index.html');
